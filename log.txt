@@ -1,0 +1,17 @@
+Base du coach : budget 320 min ; corpus précédent : 649108 decks, 1629 pages EDHREC
+1500 commandants (pwa/edh.bin.gz)
+  Scryfall : 33266 cartes (fichier oracle-cards)
+  Scryfall : 995 fiches reprises du corpus
+  Tagger : 12174 cartes (passage du 2026-12-24)
+  EDHREC : 5 pages de commandant et 9 pages de thème relues
+  EDHREC : 0 thèmes généraux relus (66 connus)
+  Archidekt : 0 commandants cherchés, 0 recherches, 0 decks lus, 0 gardés, 0 erreurs ; corpus : 649108 decks
+  Scryfall : 2 cartes complétées sur 147 absentes du fichier
+  prix du jour : HTTP 503
+  mécaniques : 32103 cartes classées (data/card-mech.json du 2026-11-04, taxonomie v2.1)
+  mécaniques : 32103 cartes de la table classées, 1176 sans classement (ancienne méthode)
+  Banc d'essai : 1200 decks jamais appris, 10 sorts retirés chacun · retrouvés dans les 10 / 20 / 40 premières suggestions : 13.9 / 21.1 / 31.3 % (poids d'origine gardés) · 311 s
+  paires de cartes : 10416 cartes avec des partenaires
+Terminé en 15 min : 33279 cartes (land 1249, ramp 1514, draw 3221, removal 4098, wipe 721, counter 479, tutor 439, protect 1004, recursion 1357, wincon 206), 616859 decks analysés, 1573 commandants, 64 thèmes
+  cibles (tous decks, médianes) : land 36 · ramp 11 · draw 10 · removal 7 · wipe 2 · counter 0 · tutor 1 · protect 4 · recursion 2 · wincon 1 · mv 3.15 · cheap 9 · gc 1
+  corpus (13 fichiers) 170.06 Mo · dkw.json.gz 11.57 Mo
