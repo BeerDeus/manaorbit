@@ -1,0 +1,1647 @@
+{
+ "related_info": [
+  {
+   "header": "Monocolor",
+   "items": [
+    {
+     "colors": [
+      "w"
+     ],
+     "count": 35119,
+     "textLeft": "Mono-White",
+     "url": "/commanders/mono-white"
+    },
+    {
+     "colors": [
+      "u"
+     ],
+     "count": 36765,
+     "textLeft": "Mono-Blue",
+     "url": "/commanders/mono-blue"
+    },
+    {
+     "colors": [
+      "b"
+     ],
+     "count": 53832,
+     "textLeft": "Mono-Black",
+     "url": "/commanders/mono-black"
+    },
+    {
+     "colors": [
+      "r"
+     ],
+     "count": 43963,
+     "textLeft": "Mono-Red",
+     "url": "/commanders/mono-red"
+    },
+    {
+     "colors": [
+      "g"
+     ],
+     "count": 40257,
+     "textLeft": "Mono-Green",
+     "url": "/commanders/mono-green"
+    },
+    {
+     "colors": [
+      "c"
+     ],
+     "count": 11629,
+     "textLeft": "Colorless",
+     "url": "/commanders/colorless"
+    }
+   ]
+  },
+  {
+   "header": "Two Color",
+   "items": [
+    {
+     "colors": [
+      "w",
+      "u"
+     ],
+     "count": 34513,
+     "textLeft": "Azorius",
+     "url": "/commanders/azorius"
+    },
+    {
+     "colors": [
+      "u",
+      "b"
+     ],
+     "count": 40627,
+     "textLeft": "Dimir",
+     "url": "/commanders/dimir"
+    },
+    {
+     "colors": [
+      "b",
+      "r"
+     ],
+     "count": 46425,
+     "textLeft": "Rakdos",
+     "url": "/commanders/rakdos"
+    },
+    {
+     "colors": [
+      "r",
+      "g"
+     ],
+     "count": 39849,
+     "textLeft": "Gruul",
+     "url": "/commanders/gruul"
+    },
+    {
+     "colors": [
+      "g",
+      "w"
+     ],
+     "count": 32712,
+     "textLeft": "Selesnya",
+     "url": "/commanders/selesnya"
+    },
+    {
+     "colors": [
+      "w",
+      "b"
+     ],
+     "count": 38740,
+     "textLeft": "Orzhov",
+     "url": "/commanders/orzhov"
+    },
+    {
+     "colors": [
+      "u",
+      "r"
+     ],
+     "count": 45221,
+     "textLeft": "Izzet",
+     "url": "/commanders/izzet"
+    },
+    {
+     "colors": [
+      "b",
+      "g"
+     ],
+     "count": 48143,
+     "textLeft": "Golgari",
+     "url": "/commanders/golgari"
+    },
+    {
+     "colors": [
+      "r",
+      "w"
+     ],
+     "count": 38466,
+     "textLeft": "Boros",
+     "url": "/commanders/boros"
+    },
+    {
+     "colors": [
+      "g",
+      "u"
+     ],
+     "count": 37962,
+     "textLeft": "Simic",
+     "url": "/commanders/simic"
+    }
+   ]
+  },
+  {
+   "header": "Three Color",
+   "items": [
+    {
+     "colors": [
+      "w",
+      "u",
+      "b"
+     ],
+     "count": 62432,
+     "textLeft": "Esper",
+     "url": "/commanders/esper"
+    },
+    {
+     "colors": [
+      "u",
+      "b",
+      "r"
+     ],
+     "count": 56326,
+     "textLeft": "Grixis",
+     "url": "/commanders/grixis"
+    },
+    {
+     "colors": [
+      "b",
+      "r",
+      "g"
+     ],
+     "count": 32991,
+     "textLeft": "Jund",
+     "url": "/commanders/jund"
+    },
+    {
+     "colors": [
+      "r",
+      "g",
+      "w"
+     ],
+     "count": 44412,
+     "textLeft": "Naya",
+     "url": "/commanders/naya"
+    },
+    {
+     "colors": [
+      "g",
+      "w",
+      "u"
+     ],
+     "count": 36698,
+     "textLeft": "Bant",
+     "url": "/commanders/bant"
+    },
+    {
+     "colors": [
+      "w",
+      "b",
+      "g"
+     ],
+     "count": 26162,
+     "textLeft": "Abzan",
+     "url": "/commanders/abzan"
+    },
+    {
+     "colors": [
+      "u",
+      "r",
+      "w"
+     ],
+     "count": 42822,
+     "textLeft": "Jeskai",
+     "url": "/commanders/jeskai"
+    },
+    {
+     "colors": [
+      "b",
+      "g",
+      "u"
+     ],
+     "count": 41558,
+     "textLeft": "Sultai",
+     "url": "/commanders/sultai"
+    },
+    {
+     "colors": [
+      "r",
+      "w",
+      "b"
+     ],
+     "count": 43690,
+     "textLeft": "Mardu",
+     "url": "/commanders/mardu"
+    },
+    {
+     "colors": [
+      "g",
+      "u",
+      "r"
+     ],
+     "count": 38859,
+     "textLeft": "Temur",
+     "url": "/commanders/temur"
+    }
+   ]
+  },
+  {
+   "header": "Four / Five Color",
+   "items": [
+    {
+     "colors": [
+      "w",
+      "u",
+      "b",
+      "r"
+     ],
+     "count": 13531,
+     "textLeft": "Yore-Tiller",
+     "url": "/commanders/yore-tiller"
+    },
+    {
+     "colors": [
+      "u",
+      "b",
+      "r",
+      "g"
+     ],
+     "count": 1782,
+     "textLeft": "Glint-Eye",
+     "url": "/commanders/glint-eye"
+    },
+    {
+     "colors": [
+      "b",
+      "r",
+      "g",
+      "w"
+     ],
+     "count": 1747,
+     "textLeft": "Dune-Brood",
+     "url": "/commanders/dune-brood"
+    },
+    {
+     "colors": [
+      "r",
+      "g",
+      "w",
+      "u"
+     ],
+     "count": 9695,
+     "textLeft": "Ink-Treader",
+     "url": "/commanders/ink-treader"
+    },
+    {
+     "colors": [
+      "g",
+      "w",
+      "u",
+      "b"
+     ],
+     "count": 7496,
+     "textLeft": "Witch-Maw",
+     "url": "/commanders/witch-maw"
+    },
+    {
+     "colors": [
+      "w",
+      "u",
+      "b",
+      "r",
+      "g"
+     ],
+     "count": 73064,
+     "textLeft": "Five-Color",
+     "url": "/commanders/five-color"
+    }
+   ]
+  }
+ ],
+ "bracket_counts": {
+  "2": 428118,
+  "3": 256299,
+  "4": 342416,
+  "5": 130655
+ },
+ "header": "Top Commanders (Past Month)",
+ "description": "",
+ "container": {
+  "breadcrumb": [
+   {
+    "/commanders/year": "Commanders"
+   },
+   {
+    "/commanders/month": "Past Month"
+   }
+  ],
+  "description": null,
+  "json_dict": {
+   "cardlists": [
+    {
+     "header": "Past Month",
+     "tag": "pastmonth",
+     "cardviews": [
+      {
+       "id": "c7f2c2d5-e052-49e8-b5de-712858c2ea78",
+       "name": "Y'shtola, Night's Blessed",
+       "sanitized": "yshtola-nights-blessed",
+       "slug": "yshtola-nights-blessed",
+       "url": "/commanders/yshtola-nights-blessed",
+       "image_version": "1783906373",
+       "num_decks": 7889,
+       "potential_decks": 0,
+       "rank": 1,
+       "trend_zscore": -2.3870459052839044
+      },
+      {
+       "id": "55cd03d9-2535-4cf3-a8b2-1418e1190f4a",
+       "name": "Jace, Multiverse Architect",
+       "sanitized": "jace-multiverse-architect",
+       "slug": "jace-multiverse-architect",
+       "url": "/commanders/jace-multiverse-architect",
+       "image_version": "1789644316",
+       "num_decks": 6981,
+       "potential_decks": 0,
+       "rank": 2,
+       "trend_zscore": 11.951255596584767
+      },
+      {
+       "id": "63d31118-94db-43c0-822e-ec7f84de2cea",
+       "name": "Princess Irulan Corrino",
+       "sanitized": "princess-irulan-corrino",
+       "slug": "princess-irulan-corrino",
+       "url": "/commanders/princess-irulan-corrino",
+       "image_version": "1796205051",
+       "num_decks": 6128,
+       "potential_decks": 0,
+       "rank": 3,
+       "trend_zscore": 24.773408515553797
+      },
+      {
+       "id": "3259dcf4-ed05-4d7e-93ed-d9b17f8e2a8a",
+       "name": "Muad'Dib, Prophet Foretold",
+       "sanitized": "muaddib-prophet-foretold",
+       "slug": "muaddib-prophet-foretold",
+       "url": "/commanders/muaddib-prophet-foretold",
+       "image_version": "1796205048",
+       "num_decks": 6054,
+       "potential_decks": 0,
+       "rank": 4,
+       "trend_zscore": 34.04018109691788
+      },
+      {
+       "id": "91a7f124-79af-45c2-a43d-7004bbda3045",
+       "name": "Doctor Doom, King of Latveria",
+       "sanitized": "doctor-doom-king-of-latveria",
+       "slug": "doctor-doom-king-of-latveria",
+       "url": "/commanders/doctor-doom-king-of-latveria",
+       "image_version": "1797456290",
+       "num_decks": 5912,
+       "potential_decks": 0,
+       "rank": 5,
+       "trend_zscore": -1.1634090132334813
+      },
+      {
+       "id": "e71c8c39-3fbb-4a42-9cf6-b3224f5a56fc",
+       "name": "Kaalia of the Vast",
+       "sanitized": "kaalia-of-the-vast",
+       "slug": "kaalia-of-the-vast",
+       "url": "/commanders/kaalia-of-the-vast",
+       "image_version": "1783911211",
+       "num_decks": 5366,
+       "potential_decks": 0,
+       "rank": 6,
+       "trend_zscore": 1.218856047337086
+      },
+      {
+       "id": "8ae6fc26-cfad-4da8-98d9-49c27c24d293",
+       "name": "Giada, Font of Hope",
+       "sanitized": "giada-font-of-hope",
+       "slug": "giada-font-of-hope",
+       "url": "/commanders/giada-font-of-hope",
+       "image_version": "1783909085",
+       "num_decks": 5253,
+       "potential_decks": 0,
+       "rank": 7,
+       "trend_zscore": 3.251576265267172
+      },
+      {
+       "id": "034e0929-b2c7-4b5f-94f2-8eaf4fb1a2a1",
+       "name": "Sauron, the Dark Lord",
+       "sanitized": "sauron-the-dark-lord",
+       "slug": "sauron-the-dark-lord",
+       "url": "/commanders/sauron-the-dark-lord",
+       "image_version": "1783916249",
+       "num_decks": 5238,
+       "potential_decks": 0,
+       "rank": 8,
+       "trend_zscore": 0.056140031198442
+      },
+      {
+       "id": "6b913e79-a9f6-44d4-bb37-c4f6f66b8151",
+       "name": "Hearthhull, the Worldseed",
+       "sanitized": "hearthhull-the-worldseed",
+       "slug": "hearthhull-the-worldseed",
+       "url": "/commanders/hearthhull-the-worldseed",
+       "image_version": "1783906067",
+       "num_decks": 5236,
+       "potential_decks": 0,
+       "rank": 9,
+       "trend_zscore": 1.4075923247552458
+      },
+      {
+       "id": "b5d1955a-9ff0-4f8b-9af8-341371957299",
+       "name": "Teval, the Balanced Scale",
+       "sanitized": "teval-the-balanced-scale",
+       "slug": "teval-the-balanced-scale",
+       "url": "/commanders/teval-the-balanced-scale",
+       "image_version": "1783907184",
+       "num_decks": 5070,
+       "potential_decks": 0,
+       "rank": 10,
+       "trend_zscore": 0.5389757779583
+      },
+      {
+       "id": "ecc1027a-8c07-44a0-bdde-fa2844cff694",
+       "name": "Vivi Ornitier",
+       "sanitized": "vivi-ornitier",
+       "slug": "vivi-ornitier",
+       "url": "/commanders/vivi-ornitier",
+       "image_version": "1783906561",
+       "num_decks": 4939,
+       "potential_decks": 0,
+       "rank": 11,
+       "trend_zscore": 1.0146905503823864
+      },
+      {
+       "id": "10d42b35-844f-4a64-9981-c6118d45e826",
+       "name": "The Ur-Dragon",
+       "sanitized": "the-ur-dragon",
+       "slug": "the-ur-dragon",
+       "url": "/commanders/the-ur-dragon",
+       "image_version": "1783915607",
+       "num_decks": 4763,
+       "potential_decks": 0,
+       "rank": 12,
+       "trend_zscore": -0.33354089373593265
+      },
+      {
+       "id": "a577ba08-0aa8-45be-aa83-d5078770127c",
+       "name": "Edgar Markov",
+       "sanitized": "edgar-markov",
+       "slug": "edgar-markov",
+       "url": "/commanders/edgar-markov",
+       "image_version": "1783908078",
+       "num_decks": 4707,
+       "potential_decks": 0,
+       "rank": 13,
+       "trend_zscore": -0.4914953366688659
+      },
+      {
+       "id": "07b4e4f8-6a31-4533-be51-668ce3ddc84f",
+       "name": "Cloud, Ex-SOLDIER",
+       "sanitized": "cloud-ex-soldier",
+       "slug": "cloud-ex-soldier",
+       "url": "/commanders/cloud-ex-soldier",
+       "image_version": "1783906375",
+       "num_decks": 4576,
+       "potential_decks": 0,
+       "rank": 14,
+       "trend_zscore": -0.08002395510572088
+      },
+      {
+       "id": "2524645e-b066-4351-885b-10faa8d819d7",
+       "name": "Pantlaza, Sun-Favored",
+       "sanitized": "pantlaza-sun-favored",
+       "slug": "pantlaza-sun-favored",
+       "url": "/commanders/pantlaza-sun-favored",
+       "image_version": "1783913937",
+       "num_decks": 4558,
+       "potential_decks": 0,
+       "rank": 15,
+       "trend_zscore": 0.3766105772185099
+      },
+      {
+       "id": "824b2d73-2151-4e5e-9f05-8f63e2bdcaa9",
+       "name": "Krenko, Mob Boss",
+       "sanitized": "krenko-mob-boss",
+       "slug": "krenko-mob-boss",
+       "url": "/commanders/krenko-mob-boss",
+       "image_version": "1783909065",
+       "num_decks": 4346,
+       "potential_decks": 0,
+       "rank": 16,
+       "trend_zscore": -0.48817768080774937
+      },
+      {
+       "id": "42bbedc1-6b83-46b4-8b3b-a4e05ce77d87",
+       "name": "Ms. Bumbleflower",
+       "sanitized": "ms-bumbleflower",
+       "slug": "ms-bumbleflower",
+       "url": "/commanders/ms-bumbleflower",
+       "image_version": "1783910739",
+       "num_decks": 4201,
+       "potential_decks": 0,
+       "rank": 17,
+       "trend_zscore": -1.0957779902490097
+      },
+      {
+       "id": "bc6146bf-f0c6-4557-af6a-74c643d5fc01",
+       "name": "Fire Lord Azula",
+       "sanitized": "fire-lord-azula",
+       "slug": "fire-lord-azula",
+       "url": "/commanders/fire-lord-azula",
+       "image_version": "1783904927",
+       "num_decks": 4166,
+       "potential_decks": 0,
+       "rank": 18,
+       "trend_zscore": -0.23322629020722827
+      },
+      {
+       "id": "70b6670f-a9fa-4d75-b0a7-c01b5071a514",
+       "name": "Toph, the First Metalbender",
+       "sanitized": "toph-the-first-metalbender",
+       "slug": "toph-the-first-metalbender",
+       "url": "/commanders/toph-the-first-metalbender",
+       "image_version": "1783904920",
+       "num_decks": 4090,
+       "potential_decks": 0,
+       "rank": 19,
+       "trend_zscore": -0.22019288871163534
+      },
+      {
+       "id": "5924c01f-2815-4e37-b700-3ba6cc81e0e4",
+       "name": "Ashling, the Limitless",
+       "sanitized": "ashling-the-limitless",
+       "slug": "ashling-the-limitless",
+       "url": "/commanders/ashling-the-limitless",
+       "image_version": "1783904607",
+       "num_decks": 4066,
+       "potential_decks": 0,
+       "rank": 20,
+       "trend_zscore": 0.36029033665327415
+      },
+      {
+       "id": "d0d33d52-3d28-4635-b985-51e126289259",
+       "name": "Atraxa, Praetors' Voice",
+       "sanitized": "atraxa-praetors-voice",
+       "slug": "atraxa-praetors-voice",
+       "url": "/commanders/atraxa-praetors-voice",
+       "image_version": "1783930136",
+       "num_decks": 4058,
+       "potential_decks": 0,
+       "rank": 21,
+       "trend_zscore": -3.24781120259806
+      },
+      {
+       "id": "85eaf5e7-77dc-4842-a70c-ce4ac7f724df",
+       "name": "Sephiroth, Fabled SOLDIER",
+       "sanitized": "sephiroth-fabled-soldier",
+       "slug": "sephiroth-fabled-soldier",
+       "url": "/commanders/sephiroth-fabled-soldier",
+       "image_version": "1783906617",
+       "cards": [
+        {
+         "name": "Sephiroth, Fabled SOLDIER",
+         "url": "sephiroth-fabled-soldier"
+        },
+        {
+         "name": "Sephiroth, One-Winged Angel",
+         "url": "sephiroth-fabled-soldier"
+        }
+       ],
+       "num_decks": 4014,
+       "potential_decks": 0,
+       "rank": 22,
+       "trend_zscore": 0.00894133766876522
+      },
+      {
+       "id": "cfb80c75-4b1b-4f25-923a-933855e7345c",
+       "name": "The Wise Mothman",
+       "sanitized": "the-wise-mothman",
+       "slug": "the-wise-mothman",
+       "url": "/commanders/the-wise-mothman",
+       "image_version": "1783904269",
+       "num_decks": 3790,
+       "potential_decks": 0,
+       "rank": 23,
+       "trend_zscore": 0.23465185451950546
+      },
+      {
+       "id": "f3869752-eade-4e7a-8dd1-68cafb9e10be",
+       "name": "Vraska, Soul of Stone",
+       "sanitized": "vraska-soul-of-stone",
+       "slug": "vraska-soul-of-stone",
+       "url": "/commanders/vraska-soul-of-stone",
+       "image_version": "1789128008",
+       "num_decks": 3789,
+       "potential_decks": 0,
+       "rank": 24,
+       "trend_zscore": -0.13159449384204447
+      },
+      {
+       "id": "8fcf3fbb-1ddd-437e-81c1-f5a3133f5ee8",
+       "name": "Kefka, Court Mage",
+       "sanitized": "kefka-court-mage",
+       "slug": "kefka-court-mage",
+       "url": "/commanders/kefka-court-mage",
+       "image_version": "1783906572",
+       "cards": [
+        {
+         "name": "Kefka, Court Mage",
+         "url": "kefka-court-mage"
+        },
+        {
+         "name": "Kefka, Ruler of Ruin",
+         "url": "kefka-court-mage"
+        }
+       ],
+       "num_decks": 3607,
+       "potential_decks": 0,
+       "rank": 25,
+       "trend_zscore": 0.046735039798084285
+      },
+      {
+       "id": "328df403-7428-4b17-bdd1-9759fc0f32d8",
+       "name": "Frodo, Adventurous Hobbit // Sam, Loyal Attendant",
+       "sanitized": "frodo-adventurous-hobbit-sam-loyal-attendant",
+       "slug": "frodo-adventurous-hobbit-sam-loyal-attendant",
+       "url": "/commanders/frodo-adventurous-hobbit-sam-loyal-attendant",
+       "image_version": "1783916041",
+       "cards": [
+        {
+         "name": "Frodo, Adventurous Hobbit",
+         "url": "frodo-adventurous-hobbit"
+        },
+        {
+         "name": "Sam, Loyal Attendant",
+         "url": "sam-loyal-attendant"
+        }
+       ],
+       "is_partner": true,
+       "names": [
+        "Frodo, Adventurous Hobbit",
+        "Sam, Loyal Attendant"
+       ],
+       "num_decks": 3567,
+       "potential_decks": 0,
+       "rank": 26,
+       "trend_zscore": -0.3388858660909313
+      },
+      {
+       "id": "4afdc65d-3c97-47af-83fa-df340389802e",
+       "name": "Nekusar, the Mindrazer",
+       "sanitized": "nekusar-the-mindrazer",
+       "slug": "nekusar-the-mindrazer",
+       "url": "/commanders/nekusar-the-mindrazer",
+       "image_version": "1783915612",
+       "num_decks": 3525,
+       "potential_decks": 0,
+       "rank": 27,
+       "trend_zscore": 0.5025035690932874
+      },
+      {
+       "id": "8d4e5480-a287-4a25-b855-a26dae555b1c",
+       "name": "Lathril, Blade of the Elves",
+       "sanitized": "lathril-blade-of-the-elves",
+       "slug": "lathril-blade-of-the-elves",
+       "url": "/commanders/lathril-blade-of-the-elves",
+       "image_version": "1783909053",
+       "num_decks": 3391,
+       "potential_decks": 0,
+       "rank": 28,
+       "trend_zscore": -0.3708305047327398
+      },
+      {
+       "id": "e4b1aa1e-b4e3-4346-8937-76b312501c70",
+       "name": "Jodah, the Unifier",
+       "sanitized": "jodah-the-unifier",
+       "slug": "jodah-the-unifier",
+       "url": "/commanders/jodah-the-unifier",
+       "image_version": "1783921283",
+       "num_decks": 3365,
+       "potential_decks": 0,
+       "rank": 29,
+       "trend_zscore": 0.010086090008594499
+      },
+      {
+       "id": "02645651-cd55-4bd0-8a4d-fa257270a0e0",
+       "name": "Hashaton, Scarab's Fist",
+       "sanitized": "hashaton-scarabs-fist",
+       "slug": "hashaton-scarabs-fist",
+       "url": "/commanders/hashaton-scarabs-fist",
+       "image_version": "1783907754",
+       "num_decks": 3359,
+       "potential_decks": 0,
+       "rank": 30,
+       "trend_zscore": 0.6532858186178485
+      },
+      {
+       "id": "8ed939ba-bf8d-4a68-ae9f-f8ca4eb301ab",
+       "name": "The Borg Queen",
+       "sanitized": "the-borg-queen",
+       "slug": "the-borg-queen",
+       "url": "/commanders/the-borg-queen",
+       "image_version": "1792507909",
+       "num_decks": 3338,
+       "potential_decks": 0,
+       "rank": 31,
+       "trend_zscore": 4.776546837328492
+      },
+      {
+       "id": "5aa1a2d7-6133-41a9-9662-9008d1309935",
+       "name": "Terra, Herald of Hope",
+       "sanitized": "terra-herald-of-hope",
+       "slug": "terra-herald-of-hope",
+       "url": "/commanders/terra-herald-of-hope",
+       "image_version": "1783906373",
+       "num_decks": 3285,
+       "potential_decks": 0,
+       "rank": 32,
+       "trend_zscore": 0.8608795271495444
+      },
+      {
+       "id": "1785cf85-1ac0-4246-9b89-1a8221a8e1b2",
+       "name": "Chatterfang, Squirrel General",
+       "sanitized": "chatterfang-squirrel-general",
+       "slug": "chatterfang-squirrel-general",
+       "url": "/commanders/chatterfang-squirrel-general",
+       "image_version": "1783926835",
+       "num_decks": 3174,
+       "potential_decks": 0,
+       "rank": 33,
+       "trend_zscore": -0.5914827982292838
+      },
+      {
+       "id": "31e4b7a1-b377-49d2-a92e-4bcb0db35f16",
+       "name": "Bello, Bard of the Brambles",
+       "sanitized": "bello-bard-of-the-brambles",
+       "slug": "bello-bard-of-the-brambles",
+       "url": "/commanders/bello-bard-of-the-brambles",
+       "image_version": "1783910738",
+       "num_decks": 3159,
+       "potential_decks": 0,
+       "rank": 34,
+       "trend_zscore": 0.0726648438224389
+      },
+      {
+       "id": "6529d399-677e-45a6-ac3e-12a0b10f6c37",
+       "name": "Tam, the Possibility",
+       "sanitized": "tam-the-possibility",
+       "slug": "tam-the-possibility",
+       "url": "/commanders/tam-the-possibility",
+       "image_version": "1789644886",
+       "num_decks": 3146,
+       "potential_decks": 0,
+       "rank": 35,
+       "trend_zscore": -2.8347063837215885
+      },
+      {
+       "id": "8d7c1f6c-af45-4449-8cf8-e13830b3df8a",
+       "name": "Valgavoth, Harrower of Souls",
+       "sanitized": "valgavoth-harrower-of-souls",
+       "slug": "valgavoth-harrower-of-souls",
+       "url": "/commanders/valgavoth-harrower-of-souls",
+       "image_version": "1783909662",
+       "num_decks": 3079,
+       "potential_decks": 0,
+       "rank": 36,
+       "trend_zscore": 0.4480631028073486
+      },
+      {
+       "id": "4f087b1c-97e0-4379-a94d-beac53685314",
+       "name": "K'rrik, Son of Yawgmoth",
+       "sanitized": "krrik-son-of-yawgmoth",
+       "slug": "krrik-son-of-yawgmoth",
+       "url": "/commanders/krrik-son-of-yawgmoth",
+       "image_version": "1783911216",
+       "num_decks": 3040,
+       "potential_decks": 0,
+       "rank": 37,
+       "trend_zscore": 0.4444844565988244
+      },
+      {
+       "id": "2cfd4494-346c-4cbc-8072-e267254cefcc",
+       "name": "Tidus, Yuna's Guardian",
+       "sanitized": "tidus-yunas-guardian",
+       "slug": "tidus-yunas-guardian",
+       "url": "/commanders/tidus-yunas-guardian",
+       "image_version": "1783906372",
+       "num_decks": 3023,
+       "potential_decks": 0,
+       "rank": 38,
+       "trend_zscore": 0.2199559094240174
+      },
+      {
+       "id": "fe9be3e0-076c-4703-9750-2a6b0a178bc9",
+       "name": "Yuriko, the Tiger's Shadow",
+       "sanitized": "yuriko-the-tigers-shadow",
+       "slug": "yuriko-the-tigers-shadow",
+       "url": "/commanders/yuriko-the-tigers-shadow",
+       "image_version": "1791803568",
+       "num_decks": 2988,
+       "potential_decks": 0,
+       "rank": 39,
+       "trend_zscore": 0.46262577700774965
+      },
+      {
+       "id": "0e259db1-14db-4314-998c-6a076a28d8cb",
+       "name": "Kenrith, the Returned King",
+       "sanitized": "kenrith-the-returned-king",
+       "slug": "kenrith-the-returned-king",
+       "url": "/commanders/kenrith-the-returned-king",
+       "image_version": "1783916113",
+       "num_decks": 2968,
+       "potential_decks": 0,
+       "rank": 40,
+       "trend_zscore": 0.08756391958149609
+      },
+      {
+       "id": "a062a004-984e-4b62-960c-af7288f7a3e9",
+       "name": "Isshin, Two Heavens as One",
+       "sanitized": "isshin-two-heavens-as-one",
+       "slug": "isshin-two-heavens-as-one",
+       "url": "/commanders/isshin-two-heavens-as-one",
+       "image_version": "1783923833",
+       "num_decks": 2953,
+       "potential_decks": 0,
+       "rank": 41,
+       "trend_zscore": -0.147151988463843
+      },
+      {
+       "id": "63cda4a0-0dff-4edb-ae67-a2b7e2971350",
+       "name": "Kinnan, Bonder Prodigy",
+       "sanitized": "kinnan-bonder-prodigy",
+       "slug": "kinnan-bonder-prodigy",
+       "url": "/commanders/kinnan-bonder-prodigy",
+       "image_version": "1783931023",
+       "num_decks": 2909,
+       "potential_decks": 0,
+       "rank": 42,
+       "trend_zscore": 1.6553786696719817
+      },
+      {
+       "id": "d9934129-11b4-4e91-b81c-9d8e5bb14523",
+       "name": "Homer, the Hermit",
+       "sanitized": "homer-the-hermit",
+       "slug": "homer-the-hermit",
+       "url": "/commanders/homer-the-hermit",
+       "image_version": "1792741651",
+       "num_decks": 2859,
+       "potential_decks": 0,
+       "rank": 43,
+       "trend_zscore": -0.21188367599591307
+      },
+      {
+       "id": "2e261489-8dde-4594-8868-69f432f03d03",
+       "name": "Betor, Ancestor's Voice",
+       "sanitized": "betor-ancestors-voice",
+       "slug": "betor-ancestors-voice",
+       "url": "/commanders/betor-ancestors-voice",
+       "image_version": "1783907191",
+       "num_decks": 2805,
+       "potential_decks": 0,
+       "rank": 44,
+       "trend_zscore": 1.5221996413957004
+      },
+      {
+       "id": "5a293c45-1e73-4527-be2f-2dcd5c47b610",
+       "name": "Sisay, Weatherlight Captain",
+       "sanitized": "sisay-weatherlight-captain",
+       "slug": "sisay-weatherlight-captain",
+       "url": "/commanders/sisay-weatherlight-captain",
+       "image_version": "1783933156",
+       "num_decks": 2760,
+       "potential_decks": 0,
+       "rank": 45,
+       "trend_zscore": 0.7148471175542418
+      },
+      {
+       "id": "00e93be2-e06b-4774-8ba5-ccf82a6da1d8",
+       "name": "Baylen, the Haymaker",
+       "sanitized": "baylen-the-haymaker",
+       "slug": "baylen-the-haymaker",
+       "url": "/commanders/baylen-the-haymaker",
+       "image_version": "1783910800",
+       "num_decks": 2694,
+       "potential_decks": 0,
+       "rank": 46,
+       "trend_zscore": -0.15807192546099982
+      },
+      {
+       "id": "f54ecbf1-83df-4486-bd6a-7d1f173b6863",
+       "name": "Ureni of the Unwritten",
+       "sanitized": "ureni-of-the-unwritten",
+       "slug": "ureni-of-the-unwritten",
+       "url": "/commanders/ureni-of-the-unwritten",
+       "image_version": "1783907187",
+       "num_decks": 2678,
+       "potential_decks": 0,
+       "rank": 47,
+       "trend_zscore": -0.18725055040769972
+      },
+      {
+       "id": "a934590b-5c70-4f07-af67-fbe817a99531",
+       "name": "Miirym, Sentinel Wyrm",
+       "sanitized": "miirym-sentinel-wyrm",
+       "slug": "miirym-sentinel-wyrm",
+       "url": "/commanders/miirym-sentinel-wyrm",
+       "image_version": "1783922689",
+       "num_decks": 2654,
+       "potential_decks": 0,
+       "rank": 48,
+       "trend_zscore": -0.3144828293672303
+      },
+      {
+       "id": "c50f5408-5b5c-41dc-807e-136233403a09",
+       "name": "Maralen, Fae Ascendant",
+       "sanitized": "maralen-fae-ascendant",
+       "slug": "maralen-fae-ascendant",
+       "url": "/commanders/maralen-fae-ascendant",
+       "image_version": "1783904406",
+       "num_decks": 2632,
+       "potential_decks": 0,
+       "rank": 49,
+       "trend_zscore": -0.9100826600996444
+      },
+      {
+       "id": "508b1442-bf2c-4ad6-9bcf-bd894e081ab6",
+       "name": "Meren of Clan Nel Toth",
+       "sanitized": "meren-of-clan-nel-toth",
+       "slug": "meren-of-clan-nel-toth",
+       "url": "/commanders/meren-of-clan-nel-toth",
+       "image_version": "1783907026",
+       "num_decks": 2617,
+       "potential_decks": 0,
+       "rank": 50,
+       "trend_zscore": 1.0142367727524968
+      },
+      {
+       "id": "008782d2-72b0-4554-b1ce-2db99969a4d8",
+       "name": "Kuja, Genome Sorcerer",
+       "sanitized": "kuja-genome-sorcerer",
+       "slug": "kuja-genome-sorcerer",
+       "url": "/commanders/kuja-genome-sorcerer",
+       "image_version": "1783906574",
+       "cards": [
+        {
+         "name": "Kuja, Genome Sorcerer",
+         "url": "kuja-genome-sorcerer"
+        },
+        {
+         "name": "Trance Kuja, Fate Defied",
+         "url": "kuja-genome-sorcerer"
+        }
+       ],
+       "num_decks": 2612,
+       "potential_decks": 0,
+       "rank": 51,
+       "trend_zscore": 0.22804594433392153
+      },
+      {
+       "id": "fe2fe8fa-3b99-44c1-bab9-922e5c864952",
+       "name": "Thranduil, the Elvenking",
+       "sanitized": "thranduil-the-elvenking",
+       "slug": "thranduil-the-elvenking",
+       "url": "/commanders/thranduil-the-elvenking",
+       "image_version": "1784377043",
+       "num_decks": 2612,
+       "potential_decks": 0,
+       "rank": 52,
+       "trend_zscore": -2.838644551518954
+      },
+      {
+       "id": "2d6ff182-a853-4898-895b-072c89324ca7",
+       "name": "Kwia Vigorbloom",
+       "sanitized": "kwia-vigorbloom",
+       "slug": "kwia-vigorbloom",
+       "url": "/commanders/kwia-vigorbloom",
+       "image_version": "1788878236",
+       "num_decks": 2600,
+       "potential_decks": 0,
+       "rank": 53,
+       "trend_zscore": -0.4938165317639484
+      },
+      {
+       "id": "e738e675-4fd1-4bc3-97f5-71d0e2fc3f2e",
+       "name": "Hakbal of the Surging Soul",
+       "sanitized": "hakbal-of-the-surging-soul",
+       "slug": "hakbal-of-the-surging-soul",
+       "url": "/commanders/hakbal-of-the-surging-soul",
+       "image_version": "1783913937",
+       "num_decks": 2597,
+       "potential_decks": 0,
+       "rank": 54,
+       "trend_zscore": -0.4056988840452943
+      },
+      {
+       "id": "ee228dcc-3170-4c24-80bc-28bcee07cb43",
+       "name": "Henzie \"Toolbox\" Torre",
+       "sanitized": "henzie-toolbox-torre",
+       "slug": "henzie-toolbox-torre",
+       "url": "/commanders/henzie-toolbox-torre",
+       "image_version": "1783923381",
+       "num_decks": 2596,
+       "potential_decks": 0,
+       "rank": 55,
+       "trend_zscore": 1.1313393276637713
+      },
+      {
+       "id": "40339715-22d0-4f99-822b-a00d9824f27a",
+       "name": "Helga, Skittish Seer",
+       "sanitized": "helga-skittish-seer",
+       "slug": "helga-skittish-seer",
+       "url": "/commanders/helga-skittish-seer",
+       "image_version": "1783910795",
+       "num_decks": 2563,
+       "potential_decks": 0,
+       "rank": 56,
+       "trend_zscore": 0.743734623596074
+      },
+      {
+       "id": "fdad1b0e-d3cc-4d76-ae7e-fee12558cf2c",
+       "name": "Ulalek, Fused Atrocity",
+       "sanitized": "ulalek-fused-atrocity",
+       "slug": "ulalek-fused-atrocity",
+       "url": "/commanders/ulalek-fused-atrocity",
+       "image_version": "1783911439",
+       "num_decks": 2536,
+       "potential_decks": 0,
+       "rank": 57,
+       "trend_zscore": 0.12651143824832312
+      },
+      {
+       "id": "ed7b2361-97c6-49e2-bf0b-4770f4ffe2f0",
+       "name": "Witherbloom, the Balancer",
+       "sanitized": "witherbloom-the-balancer",
+       "slug": "witherbloom-the-balancer",
+       "url": "/commanders/witherbloom-the-balancer",
+       "image_version": "1783903624",
+       "num_decks": 2520,
+       "potential_decks": 0,
+       "rank": 58,
+       "trend_zscore": -0.5909213353910834
+      },
+      {
+       "id": "607c1793-8e5a-4ebf-87c6-7f9c99bbd29a",
+       "name": "Korvold, Fae-Cursed King",
+       "sanitized": "korvold-fae-cursed-king",
+       "slug": "korvold-fae-cursed-king",
+       "url": "/commanders/korvold-fae-cursed-king",
+       "image_version": "1783906027",
+       "num_decks": 2512,
+       "potential_decks": 0,
+       "rank": 59,
+       "trend_zscore": 0.36967078402395454
+      },
+      {
+       "id": "9a2e4252-9fbc-4d43-8935-db2cafaa7b5f",
+       "name": "Auntie Ool, Cursewretch",
+       "sanitized": "auntie-ool-cursewretch",
+       "slug": "auntie-ool-cursewretch",
+       "url": "/commanders/auntie-ool-cursewretch",
+       "image_version": "1783904606",
+       "num_decks": 2503,
+       "potential_decks": 0,
+       "rank": 60,
+       "trend_zscore": -0.918365183431266
+      },
+      {
+       "id": "d605c780-a42a-4816-8fb9-63e3114a8246",
+       "name": "Rin and Seri, Inseparable",
+       "sanitized": "rin-and-seri-inseparable",
+       "slug": "rin-and-seri-inseparable",
+       "url": "/commanders/rin-and-seri-inseparable",
+       "image_version": "1784483577",
+       "num_decks": 2491,
+       "potential_decks": 0,
+       "rank": 61,
+       "trend_zscore": -0.9315868416465729
+      },
+      {
+       "id": "705b4d97-2f50-47f7-9053-d748f4337553",
+       "name": "Muldrotha, the Gravetide",
+       "sanitized": "muldrotha-the-gravetide",
+       "slug": "muldrotha-the-gravetide",
+       "url": "/commanders/muldrotha-the-gravetide",
+       "image_version": "1783904538",
+       "num_decks": 2487,
+       "potential_decks": 0,
+       "rank": 62,
+       "trend_zscore": -0.10576918637242466
+      },
+      {
+       "id": "2501a911-d072-436d-ae3b-a5164e3b30aa",
+       "name": "Wilhelt, the Rotcleaver",
+       "sanitized": "wilhelt-the-rotcleaver",
+       "slug": "wilhelt-the-rotcleaver",
+       "url": "/commanders/wilhelt-the-rotcleaver",
+       "image_version": "1783925384",
+       "num_decks": 2470,
+       "potential_decks": 0,
+       "rank": 63,
+       "trend_zscore": 0.7503065882417581
+      },
+      {
+       "id": "ffc70b2d-5a3a-49ea-97db-175a62248302",
+       "name": "Glarb, Calamity's Augur",
+       "sanitized": "glarb-calamitys-augur",
+       "slug": "glarb-calamitys-augur",
+       "url": "/commanders/glarb-calamitys-augur",
+       "image_version": "1783910796",
+       "num_decks": 2461,
+       "potential_decks": 0,
+       "rank": 64,
+       "trend_zscore": -0.0019969146442498226
+      },
+      {
+       "id": "246a7176-98bc-4f54-aa61-38747420f178",
+       "name": "Caesar, Legion's Emperor",
+       "sanitized": "caesar-legions-emperor",
+       "slug": "caesar-legions-emperor",
+       "url": "/commanders/caesar-legions-emperor",
+       "image_version": "1783912422",
+       "num_decks": 2460,
+       "potential_decks": 0,
+       "rank": 65,
+       "trend_zscore": 0.3973730885453841
+      },
+      {
+       "id": "abf8df47-405c-42d8-be9e-0f0d0a49589b",
+       "name": "Oloro, Ageless Ascetic",
+       "sanitized": "oloro-ageless-ascetic",
+       "slug": "oloro-ageless-ascetic",
+       "url": "/commanders/oloro-ageless-ascetic",
+       "image_version": "1783939648",
+       "num_decks": 2428,
+       "potential_decks": 0,
+       "rank": 66,
+       "trend_zscore": -0.8807603280635447
+      },
+      {
+       "id": "0fdae05f-7bdc-45fb-b9b9-e5ec3766f965",
+       "name": "Queen Marchesa",
+       "sanitized": "queen-marchesa",
+       "slug": "queen-marchesa",
+       "url": "/commanders/queen-marchesa",
+       "image_version": "1783911896",
+       "num_decks": 2404,
+       "potential_decks": 0,
+       "rank": 67,
+       "trend_zscore": -1.0579032099107333
+      },
+      {
+       "id": "2b8414f7-22c3-4e1c-934b-4a0e7acf951d",
+       "name": "Atla Palani, Nest Tender",
+       "sanitized": "atla-palani-nest-tender",
+       "slug": "atla-palani-nest-tender",
+       "url": "/commanders/atla-palani-nest-tender",
+       "image_version": "1783921417",
+       "num_decks": 2374,
+       "potential_decks": 0,
+       "rank": 68,
+       "trend_zscore": -0.08803063982616144
+      },
+      {
+       "id": "a015461d-4214-4feb-8b04-519c537759eb",
+       "name": "Zhulodok, Void Gorger",
+       "sanitized": "zhulodok-void-gorger",
+       "slug": "zhulodok-void-gorger",
+       "url": "/commanders/zhulodok-void-gorger",
+       "image_version": "1783915492",
+       "num_decks": 2357,
+       "potential_decks": 0,
+       "rank": 69,
+       "trend_zscore": 3.5409733021632492
+      },
+      {
+       "id": "f6cd7465-9dd0-473c-ac5e-dd9e2f22f5f6",
+       "name": "Esika, God of the Tree",
+       "sanitized": "esika-god-of-the-tree",
+       "slug": "esika-god-of-the-tree",
+       "url": "/commanders/esika-god-of-the-tree",
+       "image_version": "1783928221",
+       "cards": [
+        {
+         "name": "Esika, God of the Tree",
+         "url": "esika-god-of-the-tree"
+        },
+        {
+         "name": "The Prismatic Bridge",
+         "url": "esika-god-of-the-tree"
+        }
+       ],
+       "num_decks": 2356,
+       "potential_decks": 0,
+       "rank": 70,
+       "trend_zscore": -0.025762183092175657
+      },
+      {
+       "id": "9f52160b-dcc0-4ab8-b8b2-b576b1688d57",
+       "name": "Jin Sakai, Ghost of Tsushima",
+       "sanitized": "jin-sakai-ghost-of-tsushima",
+       "slug": "jin-sakai-ghost-of-tsushima",
+       "url": "/commanders/jin-sakai-ghost-of-tsushima",
+       "image_version": "1783905122",
+       "num_decks": 2350,
+       "potential_decks": 0,
+       "rank": 71,
+       "trend_zscore": -0.7770769087337066
+      },
+      {
+       "id": "a3da57d0-1ae3-4f05-a52d-eb76ad56cae7",
+       "name": "Animar, Soul of Elements",
+       "sanitized": "animar-soul-of-elements",
+       "slug": "animar-soul-of-elements",
+       "url": "/commanders/animar-soul-of-elements",
+       "image_version": "1783921859",
+       "num_decks": 2348,
+       "potential_decks": 0,
+       "rank": 72,
+       "trend_zscore": 0.17659743557919896
+      },
+      {
+       "id": "fe29e909-50e9-4f04-b1a3-2cc5d7e3efe8",
+       "name": "Avatar Aang",
+       "sanitized": "avatar-aang",
+       "slug": "avatar-aang",
+       "url": "/commanders/avatar-aang",
+       "image_version": "1783904938",
+       "cards": [
+        {
+         "name": "Avatar Aang",
+         "url": "avatar-aang"
+        },
+        {
+         "name": "Aang, Master of Elements",
+         "url": "avatar-aang"
+        }
+       ],
+       "num_decks": 2317,
+       "potential_decks": 0,
+       "rank": 73,
+       "trend_zscore": -0.31983851548805814
+      },
+      {
+       "id": "34ea44f2-cb2f-4b86-83fc-fe507f05bb9d",
+       "name": "Trostani, Selesnya's Voice",
+       "sanitized": "trostani-selesnyas-voice",
+       "slug": "trostani-selesnyas-voice",
+       "url": "/commanders/trostani-selesnyas-voice",
+       "image_version": "1783932732",
+       "num_decks": 2291,
+       "potential_decks": 0,
+       "rank": 74,
+       "trend_zscore": 1.7847923698493673
+      },
+      {
+       "id": "7b7a348a-51f7-4dc5-8fe7-1c70fea5e050",
+       "name": "Urza, Lord High Artificer",
+       "sanitized": "urza-lord-high-artificer",
+       "slug": "urza-lord-high-artificer",
+       "url": "/commanders/urza-lord-high-artificer",
+       "image_version": "1783915686",
+       "num_decks": 2267,
+       "potential_decks": 0,
+       "rank": 75,
+       "trend_zscore": 0.053540607462174976
+      },
+      {
+       "id": "cd14f1ce-7fcd-485c-b7ca-01c5b45fdc01",
+       "name": "Teysa Karlov",
+       "sanitized": "teysa-karlov",
+       "slug": "teysa-karlov",
+       "url": "/commanders/teysa-karlov",
+       "image_version": "1783915608",
+       "num_decks": 2262,
+       "potential_decks": 0,
+       "rank": 76,
+       "trend_zscore": 0.11034964125008587
+      },
+      {
+       "id": "6a9c39e4-a8cf-42dd-8d0e-45634b335546",
+       "name": "Ghalta, Primal Hunger",
+       "sanitized": "ghalta-primal-hunger",
+       "slug": "ghalta-primal-hunger",
+       "url": "/commanders/ghalta-primal-hunger",
+       "image_version": "1783909058",
+       "num_decks": 2257,
+       "potential_decks": 0,
+       "rank": 77,
+       "trend_zscore": 2.5526398918287
+      },
+      {
+       "id": "b9ac7673-eae8-4c4b-889e-5025213a6151",
+       "name": "Ygra, Eater of All",
+       "sanitized": "ygra-eater-of-all",
+       "slug": "ygra-eater-of-all",
+       "url": "/commanders/ygra-eater-of-all",
+       "image_version": "1783910790",
+       "num_decks": 2254,
+       "potential_decks": 0,
+       "rank": 78,
+       "trend_zscore": 0.165098748739666
+      },
+      {
+       "id": "307a859e-eb80-4af6-b731-92e4767b5100",
+       "name": "Kilo, Apogee Mind",
+       "sanitized": "kilo-apogee-mind",
+       "slug": "kilo-apogee-mind",
+       "url": "/commanders/kilo-apogee-mind",
+       "image_version": "1783906067",
+       "num_decks": 2247,
+       "potential_decks": 0,
+       "rank": 79,
+       "trend_zscore": -0.22266071466961732
+      },
+      {
+       "id": "e98d5321-ec09-456c-a9ea-c8ca2cfc6205",
+       "name": "Aragorn, the Uniter",
+       "sanitized": "aragorn-the-uniter",
+       "slug": "aragorn-the-uniter",
+       "url": "/commanders/aragorn-the-uniter",
+       "image_version": "1783916262",
+       "num_decks": 2235,
+       "potential_decks": 0,
+       "rank": 80,
+       "trend_zscore": 2.293108702207308
+      },
+      {
+       "id": "8bf3929c-957f-4ea2-a27d-7d53979844af",
+       "name": "Breya, Etherium Shaper",
+       "sanitized": "breya-etherium-shaper",
+       "slug": "breya-etherium-shaper",
+       "url": "/commanders/breya-etherium-shaper",
+       "image_version": "1783911211",
+       "num_decks": 2229,
+       "potential_decks": 0,
+       "rank": 81,
+       "trend_zscore": -26.85929317170441
+      },
+      {
+       "id": "d67be074-cdd4-41d9-ac89-0a0456c4e4b2",
+       "name": "Sheoldred, the Apocalypse",
+       "sanitized": "sheoldred-the-apocalypse",
+       "slug": "sheoldred-the-apocalypse",
+       "url": "/commanders/sheoldred-the-apocalypse",
+       "image_version": "1783921327",
+       "num_decks": 2211,
+       "potential_decks": 0,
+       "rank": 82,
+       "trend_zscore": 0.4297386498723577
+      },
+      {
+       "id": "f485596f-3a23-4714-ad7e-4c493ab1b530",
+       "name": "Galadriel, Light of Valinor",
+       "sanitized": "galadriel-light-of-valinor",
+       "slug": "galadriel-light-of-valinor",
+       "url": "/commanders/galadriel-light-of-valinor",
+       "image_version": "1783914199",
+       "num_decks": 2208,
+       "potential_decks": 0,
+       "rank": 83,
+       "trend_zscore": 0.30919886752678033
+      },
+      {
+       "id": "97fa8615-2b6c-445a-bcaf-44a7e847bf65",
+       "name": "Kynaios and Tiro of Meletis",
+       "sanitized": "kynaios-and-tiro-of-meletis",
+       "slug": "kynaios-and-tiro-of-meletis",
+       "url": "/commanders/kynaios-and-tiro-of-meletis",
+       "image_version": "1783937085",
+       "num_decks": 2203,
+       "potential_decks": 0,
+       "rank": 84,
+       "trend_zscore": 3.9296624685504824
+      },
+      {
+       "id": "d5c53af9-7150-4e78-8771-2de7980aa307",
+       "name": "Norman Osborn",
+       "sanitized": "norman-osborn",
+       "slug": "norman-osborn",
+       "url": "/commanders/norman-osborn",
+       "image_version": "1783905356",
+       "cards": [
+        {
+         "name": "Norman Osborn",
+         "url": "norman-osborn"
+        },
+        {
+         "name": "Green Goblin",
+         "url": "norman-osborn"
+        }
+       ],
+       "num_decks": 2130,
+       "potential_decks": 0,
+       "rank": 85,
+       "trend_zscore": -0.9147226553324086
+      },
+      {
+       "id": "4cea42fd-035e-4b8f-8b1d-ff363b694f14",
+       "name": "Tony Stark",
+       "sanitized": "tony-stark",
+       "slug": "tony-stark",
+       "url": "/commanders/tony-stark",
+       "image_version": "1783902955",
+       "cards": [
+        {
+         "name": "Tony Stark",
+         "url": "tony-stark"
+        },
+        {
+         "name": "The Invincible Iron Man",
+         "url": "tony-stark"
+        }
+       ],
+       "num_decks": 2114,
+       "potential_decks": 0,
+       "rank": 86,
+       "trend_zscore": -3.3692041858752266
+      },
+      {
+       "id": "ea409050-4296-4b76-a6cd-2896ce1b88e4",
+       "name": "Urza, Chief Artificer",
+       "sanitized": "urza-chief-artificer",
+       "slug": "urza-chief-artificer",
+       "url": "/commanders/urza-chief-artificer",
+       "image_version": "1783919724",
+       "num_decks": 2108,
+       "potential_decks": 0,
+       "rank": 87,
+       "trend_zscore": -0.030388445105029752
+      },
+      {
+       "id": "986f9e98-9d8d-428b-9187-860745cf3269",
+       "name": "Denzilore Fatehold",
+       "sanitized": "denzilore-fatehold",
+       "slug": "denzilore-fatehold",
+       "url": "/commanders/denzilore-fatehold",
+       "image_version": "1788878215",
+       "num_decks": 2077,
+       "potential_decks": 0,
+       "rank": 88,
+       "trend_zscore": -2.525874713680973
+      },
+      {
+       "id": "773813a8-723f-4c26-9e0a-a01b2faada98",
+       "name": "Thorin, King of Durin's Folk",
+       "sanitized": "thorin-king-of-durins-folk",
+       "slug": "thorin-king-of-durins-folk",
+       "url": "/commanders/thorin-king-of-durins-folk",
+       "image_version": "1784377196",
+       "num_decks": 2076,
+       "potential_decks": 0,
+       "rank": 89,
+       "trend_zscore": -0.5377176781063593
+      },
+      {
+       "id": "cf114392-a38d-4117-aa41-911d6dc1051b",
+       "name": "Commander Spock",
+       "sanitized": "commander-spock",
+       "slug": "commander-spock",
+       "url": "/commanders/commander-spock",
+       "image_version": "1792551005",
+       "num_decks": 2063,
+       "potential_decks": 0,
+       "rank": 90,
+       "trend_zscore": 6.14832757945934
+      },
+      {
+       "id": "605afac4-d2e5-4e68-97d2-3ac2ead5f3a9",
+       "name": "Zimone, Infinite Analyst",
+       "sanitized": "zimone-infinite-analyst",
+       "slug": "zimone-infinite-analyst",
+       "url": "/commanders/zimone-infinite-analyst",
+       "image_version": "1783903866",
+       "num_decks": 2056,
+       "potential_decks": 0,
+       "rank": 91,
+       "trend_zscore": -0.49662707973305714
+      },
+      {
+       "id": "f588fa50-7cc5-41ba-90df-2d252eb5c785",
+       "name": "Blech, Loafing Pest",
+       "sanitized": "blech-loafing-pest",
+       "slug": "blech-loafing-pest",
+       "url": "/commanders/blech-loafing-pest",
+       "image_version": "1783903648",
+       "num_decks": 2055,
+       "potential_decks": 0,
+       "rank": 92,
+       "trend_zscore": -0.5742915187790733
+      },
+      {
+       "id": "dc8eb325-75c9-4331-830d-3f7d62d77290",
+       "name": "Zurgo Stormrender",
+       "sanitized": "zurgo-stormrender",
+       "slug": "zurgo-stormrender",
+       "url": "/commanders/zurgo-stormrender",
+       "image_version": "1783907186",
+       "num_decks": 2011,
+       "potential_decks": 0,
+       "rank": 93,
+       "trend_zscore": -0.02763047735058844
+      },
+      {
+       "id": "23eb3cf7-c90d-4bfa-b125-4fbcb5614468",
+       "name": "Mr. House, President and CEO",
+       "sanitized": "mr-house-president-and-ceo",
+       "slug": "mr-house-president-and-ceo",
+       "url": "/commanders/mr-house-president-and-ceo",
+       "image_version": "1783912421",
+       "num_decks": 2004,
+       "potential_decks": 0,
+       "rank": 94,
+       "trend_zscore": -0.557412815008237
+      },
+      {
+       "id": "969ac7dd-f3aa-4888-9ff0-d16a31b5e7a9",
+       "name": "Shorikai, Genesis Engine",
+       "sanitized": "shorikai-genesis-engine",
+       "slug": "shorikai-genesis-engine",
+       "url": "/commanders/shorikai-genesis-engine",
+       "image_version": "1783923999",
+       "num_decks": 1991,
+       "potential_decks": 0,
+       "rank": 95,
+       "trend_zscore": -0.08513275640988444
+      },
+      {
+       "id": "8fcf68cf-0dac-4b29-90d5-c18c685182e6",
+       "name": "The Necrobloom",
+       "sanitized": "the-necrobloom",
+       "slug": "the-necrobloom",
+       "url": "/commanders/the-necrobloom",
+       "image_version": "1783911249",
+       "num_decks": 1991,
+       "potential_decks": 0,
+       "rank": 96,
+       "trend_zscore": -0.8372654129232133
+      },
+      {
+       "id": "6471b135-33a8-4005-9a07-ebb74e0bf145",
+       "name": "Ingris Stingerquill",
+       "sanitized": "ingris-stingerquill",
+       "slug": "ingris-stingerquill",
+       "url": "/commanders/ingris-stingerquill",
+       "image_version": "1788878212",
+       "num_decks": 1984,
+       "potential_decks": 0,
+       "rank": 97,
+       "trend_zscore": -2.948587460480794
+      },
+      {
+       "id": "2c3549f6-25df-4ea7-84ad-922ccd4af6b2",
+       "name": "Felothar the Steadfast",
+       "sanitized": "felothar-the-steadfast",
+       "slug": "felothar-the-steadfast",
+       "url": "/commanders/felothar-the-steadfast",
+       "image_version": "1783907190",
+       "num_decks": 1972,
+       "potential_decks": 0,
+       "rank": 98,
+       "trend_zscore": -0.18277324151475952
+      },
+      {
+       "id": "bc4a65de-23b5-48f0-b8b7-94608eaced3e",
+       "name": "Gishath, Sun's Avatar",
+       "sanitized": "gishath-suns-avatar",
+       "slug": "gishath-suns-avatar",
+       "url": "/commanders/gishath-suns-avatar",
+       "image_version": "1783913733",
+       "num_decks": 1962,
+       "potential_decks": 0,
+       "rank": 99,
+       "trend_zscore": -0.2274611196278352
+      },
+      {
+       "id": "1e90c638-d4b2-4243-bbc4-1cc10516c40f",
+       "name": "Arcades, the Strategist",
+       "sanitized": "arcades-the-strategist",
+       "slug": "arcades-the-strategist",
+       "url": "/commanders/arcades-the-strategist",
+       "image_version": "1783934524",
+       "num_decks": 1961,
+       "potential_decks": 0,
+       "rank": 100,
+       "trend_zscore": -0.500876599362078
+      }
+     ],
+     "total_pages": 57,
+     "more": "commanders/month-pastmonth-1.json"
+    }
+   ]
+  },
+  "keywords": "Top,Commanders,Past,Month",
+  "title": "Top Commanders (Past Month)"
+ }
+}
