@@ -67,8 +67,9 @@ export async function startWorld({ port = 18900, env = {}, bigCatalog = 0, daily
   const dlyEnv = dly ? { DAILY: '1', SCRYFALL_UPSTREAM: dly.url, DAILY_FIRST_MS: '0', DAILY_GAP_MS: '0' } : {};
   const proxy = spawn('node', ['server/proxy.mjs'], { env: { ...process.env, ...dlyEnv, EDH_SOURCE_URL: '', PORT: String(port), CARDTRADER_TOKEN: 'tok', CT_UPSTREAM: `http://127.0.0.1:${up.address().port}/api/v2`, IMPORT_UPSTREAM: `http://127.0.0.1:${imp.address().port}`, APK_LATEST: '0', ...env }, stdio: 'ignore' });
   process.on('exit', () => { try { proxy.kill(); } catch {} });
-  await new Promise(r => setTimeout(r, 800));
   world.url = `http://127.0.0.1:${port}/`;
+  const t0 = Date.now(); for (;;) { try { if ((await fetch(world.url + '__ping')).ok) break; } catch { /* pas encore prêt */ } if (Date.now() - t0 > 30000) throw new Error('proxy.mjs ne répond pas'); await new Promise(r => setTimeout(r, 50)); }      // machine lente : 800 ms ne suffisaient pas toujours
+  await new Promise(r => setTimeout(r, Math.max(0, 800 - (Date.now() - t0))));
   world.reqs = bp => log.filter(l => l.path === 'marketplace/products' && (bp == null || Number(l.q.blueprint_id) === bp)).length;
   world.setPrice = (bp, cents) => { prices[bp] = cents; };
   world.dly = dly;

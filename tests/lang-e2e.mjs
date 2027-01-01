@@ -1,4 +1,4 @@
-// E2E : cartes possédées → images dans la langue de l'exemplaire (viewer, réserve, image du deck), cartes non possédées inchangées ;
+// E2E : cartes possédées → images dans la langue de l'exemplaire (viewer, réserve, image du deck), cartes non possédées dans la langue de l'appli ;
 // étiquette « monté » + date sur sa propre ligne dans la liste des decks.
 import './setup-env.mjs';
 import assert from 'node:assert/strict';
@@ -31,12 +31,13 @@ await p.click('.deck[data-id="d1"] [data-act="open"]'); await p.waitForSelector(
 await p.waitForFunction(() => COLL.li['fr|sol ring'] && COLL.li['fr|swords to plowshares'], null, { timeout: 15000 });
 await p.waitForFunction(() => /\/fr\/sol-ring/.test((document.querySelector('.dv[aria-label^="Deck viewer"] .dvc[aria-label^="Sol Ring"] img') || {}).src || ''), null, { timeout: 8000 });
 const art = n => p.waitForFunction(n => [...document.querySelectorAll('.dv[aria-label^="Deck viewer"] .dvc')].some(t => t.getAttribute('aria-label').startsWith(n) && t.querySelector('img')), n, { timeout: 8000 }).then(() => p.$$eval('.dv[aria-label^="Deck viewer"] .dvc', (ts, n) => ts.filter(t => t.getAttribute('aria-label').startsWith(n)).map(t => t.querySelector('img').getAttribute('src')), n));
+await p.waitForFunction(() => /\/fr\/wrath-of-god/.test((document.querySelector('.dv[aria-label^="Deck viewer"] .dvc[aria-label^="Wrath of God"] img') || {}).src || ''), null, { timeout: 15000 });      // non possédée : l'anglaise d'abord, puis celle de la langue de l'appli (decks.js › cardImgL)
 const sol = await art('Sol Ring'), wr = await art('Wrath of God'), sw = await art('Swords to Plowshares');
-assert.match(sol[0], /\/fr\/sol-ring/, 'possédée en français : image française'); assert.match(wr[0], /wrath-of-god/); assert.doesNotMatch(wr[0], /\/fr\//, 'non possédée : image de la fiche (anglaise)');
+assert.match(sol[0], /\/fr\/sol-ring/, 'possédée en français : image française'); assert.match(wr[0], /\/fr\/wrath-of-god/, 'non possédée : langue de l\'appli');
 assert.match(sw[0], /\/fr\/swords-to-plowshares/, 'réserve possédée en français : image française');
 await p.click('.dv-g .dvc[aria-label^="Sol Ring"]'); await p.waitForSelector('.imgv'); await p.waitForFunction(() => /\/fr\/sol-ring/.test((document.querySelector('.imgv-img') || {}).src || (document.querySelector('.imgv img') || {}).src || ''), null, { timeout: 6000 });
 await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('.imgv'), null, { timeout: 3000 });
-ok('viewer : cartes possédées dans leur langue (deck et réserve), non possédées inchangées, carte en grand dans la même langue');
+ok('viewer : cartes possédées dans leur langue (deck et réserve), non possédées dans celle de l\'appli, carte en grand dans la même langue');
 
 /* ── 3) image du deck : carte possédée dans sa langue ───────────────────────────────────── */
 await p.evaluate(() => history.back()); await p.waitForFunction(() => !document.querySelector('.dv:not(.dks)'), null, { timeout: 3000 });

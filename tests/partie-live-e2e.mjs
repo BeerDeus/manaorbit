@@ -32,6 +32,8 @@ async function page(path = '', o = {}) {
   } else await x.p.route('https://www.gstatic.com/**', r => r.abort());
   return x;
 }
+/** n appuis courts (−1 chacun), posés d'un trait : sur une machine lente, un clic de Playwright pouvait durer plus de 450 ms, et un appui maintenu compte −10. */
+const taps = (X, sel, n) => X.p.evaluate(async ([s, k]) => { for (let i = 0; i < k; i++) { for (const t of ['pointerdown', 'pointerup']) document.querySelector(s).dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 1 })); await new Promise(r => setTimeout(r, 40)); } }, [sel, n]);
 const launch = (X, code) => X.p.evaluate(c => { history.replaceState(null, '', '?table=' + c); handleLaunch(); }, code);
 const life = (X, pos) => X.p.$eval(`.pu-lv[data-lp="${pos}"] .pu-lv-life`, e => e.textContent.trim());
 const hostLife = (pos) => A.p.evaluate(n => PU.st.places.find(p => p.pos === n).vie, pos);
@@ -96,7 +98,7 @@ assert.ok(await B.p.$('.pu-lv.me .pu-lv-b'), 'sa place : −1 / +1');
 ok('partie lancée : « Range ton téléphone » gardé, « Voir les points de vie » (choix gardé) : toute la table, sa place d\'abord, les autres en lecture');
 
 /* ── Bob : −3 sur sa place ; Alice voit 37 ; Alice −1 ; Bob voit 36 ─────────────────────────────────────────────────────────────── */
-for (let i = 0; i < 3; i++) { await B.p.click('.pu-lv.me .pu-lv-b[data-lv="-1"]'); await B.p.waitForTimeout(60); }
+await taps(B, '.pu-lv.me .pu-lv-b[data-lv="-1"]', 3);
 assert.equal(await life(B, 2), '37', 'affiché tout de suite'); assert.match(await txt(B.p, '.pu-lv-st'), /Envoi/);
 await A.p.waitForFunction(() => PU.st.places.find(p => p.pos === 2).vie === 37, null, { timeout: 15000 });
 assert.equal(await A.p.evaluate(() => PU.st.journal.filter(e => e.a === 'v' && e.p === 2).reduce((a, e) => a + e.n, 0)), -3, 'appliqué une fois, dans le journal (annuler)');
@@ -139,9 +141,9 @@ await A.p.click('.pu-ask [data-ok]');
 await C.p.waitForSelector('.pu-lv[data-lp="1"] .pu-lv-b', { timeout: 15000 });
 assert.match(await txt(C.p, '.pu-lv.me .pu-lv-top'), /Co-hôte/); assert.ok(await C.p.$('[data-j="turn"]'), 'tour suivant');
 await A.p.waitForFunction(() => /Co-hôte/.test(document.querySelector('.pu-t[data-pos="3"] .pu-tags').textContent), null, { timeout: 15000 });
-for (let i = 0; i < 5; i++) { await C.p.click('.pu-lv[data-lp="1"] .pu-lv-b[data-lv="-1"]'); await C.p.waitForTimeout(40); }
-await A.p.waitForFunction(() => PU.st.places.find(p => p.pos === 1).vie === 35, null, { timeout: 15000 });
-await C.p.click('[data-j="turn"]'); await A.p.waitForFunction(() => PU.st.actif === 2, null, { timeout: 15000 });
+await taps(C, '.pu-lv[data-lp="1"] .pu-lv-b[data-lv="-1"]', 5);
+await C.p.click('[data-j="turn"]');      // juste après un −1 : compté aussi (les 0,7 s qui suivent un − / + n'ignorent que le clic de ce toucher)
+await A.p.waitForFunction(() => PU.st.places.find(p => p.pos === 1).vie === 35, null, { timeout: 15000 }); await A.p.waitForFunction(() => PU.st.actif === 2, null, { timeout: 15000 });
 await C.p.screenshot({ path: 'shots/partie-live-5-cohote-360.png' });
 assert.equal(await B.p.$('.pu-lv[data-lp="1"] .pu-lv-b'), null, 'Bob, pas co-hôte : toujours en lecture');
 await A.p.evaluate(() => puMenu()); await A.p.waitForSelector('.sheet [data-unco="3"]'); await A.p.click('.sheet [data-unco="3"]');
