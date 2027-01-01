@@ -31,7 +31,7 @@ const up = http.createServer((req, res) => { res.writeHead(200, { 'Content-Type'
 await new Promise(r => up.listen(0, '127.0.0.1', r));
 const proxy = spawn('node', ['server/proxy.mjs'], { env: { ...process.env, EDH_SOURCE_URL: '', PORT: '18802', CARDTRADER_TOKEN: 'tok', CT_UPSTREAM: `http://127.0.0.1:${up.address().port}/api/v2` }, stdio: 'ignore' });
 process.on('exit', () => { try { proxy.kill(); } catch {} });
-await new Promise(r => setTimeout(r, 700));
+for (let i = 0; i < 600; i++) { try { if ((await fetch('http://127.0.0.1:18802/__ping')).ok) break; } catch { /* pas encore prêt */ } await new Promise(r => setTimeout(r, 50)); }
 const URL0 = 'http://127.0.0.1:18802/';
 
 const browser = await chromium.launch({ executablePath: (process.env.CHROMIUM || '/opt/pw-browsers/chromium'), args: ['--no-sandbox', '--host-resolver-rules=MAP cards.scryfall.io 127.0.0.1:18803,MAP cdn.jsdelivr.net 127.0.0.1:18803,MAP fonts.googleapis.com 127.0.0.1:18803,MAP www.gstatic.com 127.0.0.1:18803', '--ignore-certificate-errors', '--no-proxy-server'] });
@@ -81,10 +81,11 @@ ok('images Scryfall : mises en cache au premier affichage, ensuite servies sans 
   const get = u => p.evaluate(async u => { try { const r = await fetch(u); return r.ok ? await r.text() : 'HTTP ' + r.status; } catch (e) { return 'ERR'; } }, u);
   const JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/x.js', FB = 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js', NOVER = 'https://cdn.jsdelivr.net/npm/tesseract.js/dist/y.js', CSS = 'https://fonts.googleapis.com/css2?family=X';
   assert.match(await get(JS), /x\.js/); assert.match(await get(FB), /firebase-app/); assert.match(await get(NOVER), /y\.js/); assert.match(await get(CSS), /v1/);
-  await p.waitForTimeout(300);
-  assert.match(await get(JS), /x\.js/); assert.match(await get(FB), /firebase-app/); assert.match(await get(NOVER), /y\.js/);
   const h = u => hits[new URL(u).pathname + new URL(u).search];
-  assert.equal(h(JS), 1, 'bibliothèque versionnée : servie par le cache'); assert.equal(h(FB), 1, 'SDK Firebase versionné : servi par le cache'); assert.equal(h(NOVER), 2, 'adresse sans version : jamais gardée');
+  for (let i = 0; i < 200 && !(await p.evaluate(async l => (await Promise.all(l.map(u => caches.match(u)))).every(Boolean), [JS, FB, CSS])); i++) await p.waitForTimeout(50);      // gardés (écriture en arrière-plan du service worker)
+  await p.waitForTimeout(300); const n = { JS: h(JS), FB: h(FB) };      // l'appli peut demander le SDK au même moment : on compte à partir d'ici
+  assert.match(await get(JS), /x\.js/); assert.match(await get(FB), /firebase-app/); assert.match(await get(NOVER), /y\.js/);
+  assert.equal(h(JS), n.JS, 'bibliothèque versionnée : servie par le cache'); assert.equal(h(FB), n.FB, 'SDK Firebase versionné : servi par le cache'); assert.equal(h(NOVER), 2, 'adresse sans version : jamais gardée');
   assert.match(await get(CSS), /v1/, 'feuille de style : la copie locale d\'abord'); await p.waitForTimeout(400); assert.equal(h(CSS), 2, 'puis rafraîchie en arrière-plan');
   assert.match(await get(CSS), /v2/, 'la version rafraîchie sert la fois suivante');
   ok('SDK Firebase, Tesseract et polices : cache d\'abord aux adresses versionnées, feuille de style rafraîchie en arrière-plan, adresses sans version jamais gardées');
@@ -192,7 +193,7 @@ ok('images Scryfall : mises en cache au premier affichage, ensuite servies sans 
   ok('retour sur l\'appli : version demandée au serveur (/__ping), copie relue (« dd-update »), rechargement automatique');
 
   // pas de copie : la page vient du serveur (et elle est gardée) ; pas de copie et serveur coupé : message clair, pas de page blanche
-  await dropShell(); fw.build = 'b2e2e000'; await q.reload();
+  await waitShell('b1e4e000'); await q.waitForTimeout(500); await dropShell(); fw.build = 'b2e2e000'; await q.reload();      // copie précédente d'abord gardée : écrite après coup, elle reviendrait
   assert.equal(await build(), 'b2e2e000', 'pas de copie : page du serveur'); await waitShell('b2e2e000');
   assert.equal(await replied(), 'b2e2e000'); assert.equal(await toldNew(), false);
   await dropShell(); fw.down = true; await q.reload();
@@ -369,7 +370,7 @@ await p.evaluate(() => { window.__msgs.length = 0; });
 n = await pushSeen({ kind: 'open', title: 'Demande d\'ami', body: 'Max veut t\'ajouter en ami sur Mana Orbit.', url: './?amis=1', tag: 'mo-amis-ask' }, a => a.some(x => x.tag === 'mo-amis-ask'));
 assert.deepEqual(n.find(x => x.tag === 'mo-amis-ask'), { title: 'Demande d\'ami', body: 'Max veut t\'ajouter en ami sur Mana Orbit.', tag: 'mo-amis-ask', url: './?amis=1' });
 await p.waitForFunction(() => window.__msgs.some(m => m && m.type === 'pushed' && m.url === './?amis=1'), null, { timeout: 5000 });
-await push({ kind: 'open', title: 'x', url: 'https://evil.example/', tag: 'mauvais tag !' }); n = await waitNotif(a => a.some(x => x.title === 'x'));
+n = await pushSeen({ kind: 'open', title: 'x', url: 'https://evil.example/', tag: 'mauvais tag !' }, a => a.some(x => x.title === 'x'));
 assert.deepEqual(n.filter(x => x.title === 'x').map(x => [x.tag, x.url]), [['mo-compte', './']], 'lien externe et sujet invalide : refusés');
 await sw.evaluate(async () => { const x = (await self.registration.getNotifications()).find(n => n.tag === 'mo-amis-ask'); self.dispatchEvent(new NotificationEvent('notificationclick', { notification: x, action: '' })); });
 await p.waitForFunction(() => window.__msgs.some(m => m && m.type === 'open' && m.url === './?amis=1'), null, { timeout: 5000 });
