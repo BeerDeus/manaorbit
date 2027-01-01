@@ -2042,14 +2042,14 @@ class EdhDeck {
 /** Index de recherche à partir d'un fichier EDH2 lu (edhUnpack) :
  *  { v, at, cmds:[{ slug, decks, ci, names, keys, ids, img, rank (1 = le plus joué), tier ('S'…'D'), i, th:[[indice de thème, decks EDHREC]] (du plus au moins fréquent), thSet }], by: clé → commandant, bySlug,
  *    themes:[{ slug, label, cmds, decks }] (thèmes EDHREC : nombre de commandants et de decks qui les ont ; ceux d'un commandant valent pour tous ses decks, Archidekt compris), themeIx: slug → indice, themeOrder: indices des thèmes présents, du plus au moins fréquent, decks:[EdhDeck], price: clé → centimes, gc: Set de clés,
- *    names / keys / idOf : carte ↔ numéro, off / ids / qty : entrées des decks, pr : prix par numéro, bs / gcA : terrain de base · Game Changer par numéro }. */
+ *    names / keys / idOf : carte ↔ numéro, off / ids / qty : entrées des decks, pr : prix par numéro, bs / gcA : terrain de base · Game Changer par numéro (2 : mana rapide permanent) }. */
 function edhIndex(raw) {
   const names = raw.names, nn = names.length, keys = new Array(nn), idOf = new Map(), bs = new Uint8Array(nn), gcA = new Uint8Array(nn);
   for (let i = 0; i < nn; i++) { const k = ownKey(names[i]); keys[i] = k; if (!idOf.has(k)) idOf.set(k, i); if (BASIC_NAMES.has(k)) bs[i] = 1; }
   const themes = (raw.themes || []).map(t => ({ slug: String(t && t[0]), label: String((t && t[1]) || (t && t[0])), cmds: 0, decks: 0 })), themeIx = new Map(themes.map((t, i) => [t.slug, i]));
   const out = { v: raw.v, at: raw.at, rk: '', cmds: [], by: new Map(), bySlug: new Map(), decks: [], price: new Map(), gc: new Set(), names, keys, idOf, off: raw.off, ids: raw.ids, qty: raw.qty, pr: raw.pr, bs, gcA, themes, themeIx, themeOrder: [] };
   for (let i = 0; i < nn; i++) if (raw.pr[i] > 0) out.price.set(keys[i], raw.pr[i]);
-  for (const id of raw.gc) { gcA[id] = 1; out.gc.add(keys[id]); }
+  for (const id of raw.gc) { gcA[id] = BRK.isFastMana(names[id]) ? 2 : 1; out.gc.add(keys[id]); }
   for (const r of raw.cmds) {
     const ck = r.names.map(ownKey), th = (r.th || []).filter(t => Array.isArray(t) && themes[t[0]] && t[1] > 0).map(t => [t[0], t[1]]).sort((a, b) => b[1] - a[1]);
     const c = { slug: r.slug, decks: r.decks, dm: r.dm || 0, ci: String(r.ci || '').replace(/[^WUBRG]/g, ''), names: r.names, comm: !!r.comm, keys: ck, ids: ck.map(k => idOf.get(k)).filter(x => x !== undefined), img: r.img && /^[\w\-./]+$/.test(r.img) ? FR_IMG + r.img : '', i: out.cmds.length, th, thSet: new Set(th.map(t => t[0])) };
@@ -2171,10 +2171,10 @@ function edhAddComm(raw, list) {
 const EDH_TIERS = [['S', 30], ['A', 150], ['B', 500], ['C', 1500], ['D', Infinity]];
 const edhTier = rank => (EDH_TIERS.find(t => rank <= t[1]) || EDH_TIERS[EDH_TIERS.length - 1])[0];
 /** Règles des brackets (brackets.js : LA table) : globales dans l'appli, require dans Node. */
-const BRK = typeof module !== 'undefined' && module.exports ? require('./brackets.js') : { bracketEstimate, bracketBreaks };
-/** Bracket estimé d'un deck d'après son nombre de Game Changers (règles de brackets.js) : 0 → 2 (Core), 1 à 3 → 3 (Upgraded), 4 et plus → 4 (Optimized).
+const BRK = typeof module !== 'undefined' && module.exports ? require('./brackets.js') : { bracketEstimate, bracketBreaks, isFastMana };
+/** Bracket estimé d'un deck d'après ses Game Changers (n), dont le mana rapide permanent (fm) (règles de brackets.js) : 0 → 2, 1 à 3 → 3, 4 à 6 ou 1 à 3 de mana rapide → 4, au-delà → 5.
  *  Decks EDHREC : seuls les Game Changers sont connus (terrains détruits, tours supplémentaires, combos : deckana.js › dwBracketOf, avec la base du coach). */
-const edhBracket = n => BRK.bracketEstimate({ gc: n });
+const edhBracket = (n, fm = 0) => BRK.bracketEstimate({ gc: n, fm });
 /** Mots d'une recherche de deck (sans accents ni ponctuation, comme les clés de cartes) ; [] si rien à chercher. */
 const edhTokens = q => normName(q).replace(/ \/\/ /g, ' ').split(' ').filter(Boolean);
 /** Le commandant (ou la paire) contient tous les mots (début de mot) : « tymna » et « thrasios triton » trouvent la paire Tymna + Thrasios. */
@@ -2198,7 +2198,7 @@ function edhDetail(r) {
   const one = (id, q) => {
     if (e.bs[id]) return;
     if (e.pr[id] > 0) full += e.pr[id] * q; else fullNo += q;
-    const h = Math.min(q, own[id]), m = q - h, g = e.gcA[id] === 1; if (g) gcs.push(e.names[id]);
+    const h = Math.min(q, own[id]), m = q - h, g = e.gcA[id] > 0; if (g) gcs.push(e.names[id]);
     const eg = h - Math.min(h, Math.max(0, own[id] - (hold ? hold[id] : 0)));      // eg : exemplaires possédés déjà réservés par un deck monté : à acheter pour ce deck (règle ownFor)
     if (m + eg) { const u = e.pr[id]; missing.push({ k: e.keys[id], n: e.names[id], q: m + eg, u: u > 0 ? u : null, gc: g, ...(eg ? { eg } : {}) }); }
     if (h - eg) owned.push({ k: e.keys[id], n: e.names[id], q: h - eg, gc: g });
@@ -2236,17 +2236,17 @@ function edhRank(edh, qty, o = {}) {
       for (let j = a; j < z; j++) if (hitF[ids[j]]) hit.push([keys[ids[j]], names[ids[j]]]);
       if (!hit.length) continue;
     } else if (cmdOk) { if (!cmdOk[c.i]) cmdOk[c.i] = edhCmdHas(c, toks, alt) ? 1 : -1; if (cmdOk[c.i] < 0) continue; }
-    let total = 0, have = 0, cost = 0, unpriced = 0, gcN = 0, eng = 0;
-    for (const id of c.ids) { if (bs[id]) continue; total++; if (gcA[id]) gcN++; const engd = own[id] > 0 && hold && own[id] <= hold[id]; if (own[id] > 0) { have++; if (engd) eng++; } if (!(own[id] > 0) || engd) { const u = pr[id]; if (u > 0) cost += u; else unpriced++; } }      // engagé dans un deck monté : possédé, mais à acheter (même règle que ownFor)
+    let total = 0, have = 0, cost = 0, unpriced = 0, gcN = 0, fmN = 0, eng = 0;
+    for (const id of c.ids) { if (bs[id]) continue; total++; if (gcA[id]) { gcN++; if (gcA[id] === 2) fmN++; } const engd = own[id] > 0 && hold && own[id] <= hold[id]; if (own[id] > 0) { have++; if (engd) eng++; } if (!(own[id] > 0) || engd) { const u = pr[id]; if (u > 0) cost += u; else unpriced++; } }      // engagé dans un deck monté : possédé, mais à acheter (même règle que ownFor)
     for (let j = a; j < z; j++) {
       const id = ids[j]; if (bs[id]) continue;
-      const q = qa[j], ow = own[id], h = ow < q ? ow : q; total += q; have += h; if (gcA[id]) gcN++;
+      const q = qa[j], ow = own[id], h = ow < q ? ow : q; total += q; have += h; if (gcA[id]) { gcN++; if (gcA[id] === 2) fmN++; }
       let eg = 0; if (hold && h) { const fr = ow > hold[id] ? ow - hold[id] : 0; eg = h - (fr < h ? fr : h); eng += eg; }
       if (h - eg < q) { const m = q - h + eg, u = pr[id]; if (u > 0) cost += u * m; else unpriced += m; }      // à acheter : manquantes et engagées ailleurs
     }
     if (total < 20 || total > 105) continue;      // liste tronquée, ou faussée (cartes en trop : un deck de Commander en compte 100)
     if (o.budget > 0 && cost > o.budget) continue;
-    const row = new EdhRow(d, c, total, have, cost, unpriced, mine, gset ? edhBracket(gcN) : 0, hit, edh, own, eng, hold); row.gcn = gset ? gcN : 0; rows.push(row);
+    const row = new EdhRow(d, c, total, have, cost, unpriced, mine, gset ? edhBracket(gcN, fmN) : 0, hit, edh, own, eng, hold); row.gcn = gset ? gcN : 0; rows.push(row);
   }
   const exact = EDH_SORT_BY, sort = exact[o.sort] ? o.sort : 'have', then = o.then && o.then !== sort && exact[o.then] ? o.then : '';
   const by = then ? (a, b) => (EDH_SORT_STEP[sort](a) - EDH_SORT_STEP[sort](b)) || exact[then](a, b) || exact[sort](a, b) : exact[sort];

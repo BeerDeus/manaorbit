@@ -1,0 +1,19 @@
+{
+ "Quoi de neuf": "What's new",
+ "Les brackets Commander ont changé": "The Commander brackets have changed",
+ "Wizards a refait les brackets, l'échelle de 1 à 5 qui dit la puissance d'un deck Commander. Mana Orbit suit les nouvelles règles.": "Wizards has reworked the brackets, the 1-to-5 scale that tells how powerful a Commander deck is. Mana Orbit follows the new rules.",
+ "Les cinq brackets": "The five brackets",
+ "Deck à thème, pour le plaisir. Aucun Game Changer.": "Themed deck, for fun. No Game Changers.",
+ "Niveau d'un deck préconstruit. Aucun Game Changer.": "Preconstructed deck level. No Game Changers.",
+ "3 Game Changers au plus. Nouveau : ni mana rapide permanent (Mana Vault, Ancient Tomb…), ni combo à 2 cartes.": "3 Game Changers at most. New: no permanent fast mana (Mana Vault, Ancient Tomb…) and no 2-card combos.",
+ "Nouveau palier : 6 Game Changers au plus, dont 3 de mana rapide permanent. Combos permis.": "New tier: 6 Game Changers at most, up to 3 of them permanent fast mana. Combos allowed.",
+ "Aucune limite, compétition (cEDH) comprise. Il réunit les anciens brackets 4 et 5.": "No limits, competitive play (cEDH) included. It combines the former brackets 4 and 5.",
+ "Game Changers : les cartes les plus marquantes du format, 59 aujourd'hui. Griselbrand et Sylvan Primordial ne sont plus bannis et rejoignent la liste.": "Game Changers: the format's most impactful cards, 59 today. Griselbrand and Sylvan Primordial are no longer banned and join the list.",
+ "Dans Mana Orbit": "In Mana Orbit",
+ "<b>Coach et éditeur</b> : conseils, suggestions et alertes suivent ces règles": "<b>Coach and editor</b>: advice, suggestions and alerts follow these rules",
+ "<b>Bracket estimé</b> : plus juste, et il va maintenant jusqu'à 5": "<b>Estimated bracket</b>: more accurate, and it now goes up to 5",
+ "<b>Tes decks</b> : rien n'a été modifié. Le coach peut les réévaluer, et c'est toi qui décides": "<b>Your decks</b>: nothing was changed. The coach can re-evaluate them, and you decide",
+ "<b>Tes decks</b> : rien n'a été modifié": "<b>Your decks</b>: nothing was changed",
+ "Réévaluer mon deck": "Re-evaluate my deck",
+ "Réévaluer mes {n} decks": "Re-evaluate my {n} decks"
+}

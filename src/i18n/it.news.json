@@ -1,0 +1,19 @@
+{
+ "Quoi de neuf": "Novità",
+ "Les brackets Commander ont changé": "I bracket di Commander sono cambiati",
+ "Wizards a refait les brackets, l'échelle de 1 à 5 qui dit la puissance d'un deck Commander. Mana Orbit suit les nouvelles règles.": "Wizards ha rifatto i bracket, la scala da 1 a 5 che indica la potenza di un mazzo Commander. Mana Orbit segue le nuove regole.",
+ "Les cinq brackets": "I cinque bracket",
+ "Deck à thème, pour le plaisir. Aucun Game Changer.": "Mazzo a tema, per divertirsi. Nessun Game Changer.",
+ "Niveau d'un deck préconstruit. Aucun Game Changer.": "Livello di un mazzo precostruito. Nessun Game Changer.",
+ "3 Game Changers au plus. Nouveau : ni mana rapide permanent (Mana Vault, Ancient Tomb…), ni combo à 2 cartes.": "Al massimo 3 Game Changer. Novità: niente mana veloce permanente (Mana Vault, Ancient Tomb…) né combo a 2 carte.",
+ "Nouveau palier : 6 Game Changers au plus, dont 3 de mana rapide permanent. Combos permis.": "Nuovo livello: al massimo 6 Game Changer, di cui 3 di mana veloce permanente. Combo consentite.",
+ "Aucune limite, compétition (cEDH) comprise. Il réunit les anciens brackets 4 et 5.": "Nessun limite, competizione (cEDH) compresa. Riunisce i vecchi bracket 4 e 5.",
+ "Game Changers : les cartes les plus marquantes du format, 59 aujourd'hui. Griselbrand et Sylvan Primordial ne sont plus bannis et rejoignent la liste.": "Game Changer: le carte più determinanti del formato, oggi 59. Griselbrand e Sylvan Primordial non sono più banditi ed entrano nella lista.",
+ "Dans Mana Orbit": "In Mana Orbit",
+ "<b>Coach et éditeur</b> : conseils, suggestions et alertes suivent ces règles": "<b>Coach ed editor</b>: consigli, suggerimenti e avvisi seguono queste regole",
+ "<b>Bracket estimé</b> : plus juste, et il va maintenant jusqu'à 5": "<b>Bracket stimato</b>: più preciso, e ora arriva fino a 5",
+ "<b>Tes decks</b> : rien n'a été modifié. Le coach peut les réévaluer, et c'est toi qui décides": "<b>I tuoi mazzi</b>: non è stato modificato nulla. Il coach può rivalutarli, e decidi tu",
+ "<b>Tes decks</b> : rien n'a été modifié": "<b>I tuoi mazzi</b>: non è stato modificato nulla",
+ "Réévaluer mon deck": "Rivaluta il mio mazzo",
+ "Réévaluer mes {n} decks": "Rivaluta i miei {n} mazzi"
+}

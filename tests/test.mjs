@@ -1267,7 +1267,9 @@ test('edhRank : listes à la demande (missing / owned / gc) identiques à l\'anc
 });
 test('tiers (popularité), bracket estimé (Game Changers), tri « plus possédées »', () => {
   assert.deepEqual([1, 30, 31, 150, 151, 500, 501, 1500, 1501, 99999].map(C.edhTier), ['S', 'S', 'A', 'A', 'B', 'B', 'C', 'C', 'D', 'D']);
-  assert.deepEqual([0, 1, 3, 4, 9].map(C.edhBracket), [2, 3, 3, 4, 4], '0 Game Changer → 2 · 1 à 3 → 3 · 4 et plus → 4');
+  assert.deepEqual([0, 1, 3, 4, 6, 7].map(n => C.edhBracket(n)), [2, 3, 3, 4, 4, 5], '0 Game Changer → 2 · 1 à 3 → 3 · 4 à 6 → 4 · 7 et plus → 5');
+  assert.deepEqual([[1, 1], [3, 3], [4, 4]].map(a => C.edhBracket(...a)), [4, 4, 5], 'mana rapide permanent : 4 dès la première carte, 5 au-delà de 3');
+  { const r = C.edhRank(C.parseEdh(EDH_TXT.replaceAll('Sol Ring', 'Mana Vault')), () => 0, {}).find(x => x.cmd.slug === 'edgar-markov'); assert.equal(r.br, 4, 'Mana Vault reconnu dans la liste EDHREC'); assert.ok(r.gc.includes('Mana Vault')); }
   const d = C.parseEdh(EDH_TXT); assert.deepEqual(d.cmds.map(c => [c.rank, c.tier]), [[1, 'S'], [2, 'S'], [3, 'S']], 'rang = ordre par nombre de decks (12 345 · 4 000 · 100)');
   assert.deepEqual([...d.gc].sort(), ['fire', 'sol ring', 'tymna the weaver'], 'Game Changers : clé = première face, ligne vide ignorée');
   const own = { 'edgar markov': 1, 'sol ring': 1 }, rows = C.edhRank(d, k => own[k] || 0, { sort: 'have' }), by = Object.fromEntries(rows.map(r => [r.cmd.slug, r]));
@@ -1546,23 +1548,32 @@ test('créateur de deck : règles Standard (60 · 4 exemplaires · réserve 15) 
   assert.deepEqual(C.dkCheck('commander', d99, mo).issues, [], 'légalité inconnue (fiche sans lg), sans o : rien');
   r = C.dkCheck('commander', d99, mo, { legal: k => (k === 'mana crypt' ? false : null) }); assert.deepEqual(r.issues.map(i => i.t), ['Mana Crypt n\'est pas légale en Commander.'], 'Mana Crypt : pas légale, même sans lg dans sa fiche');
   const facts = xt => ({ gc: [], mld: [], xt, c2: [], c3: [] });
-  assert.deepEqual(C.dkCheck('commander', d99, mo, { br: 2, facts: facts(['Time Warp']) }).issues, [], 'bracket 2 : un tour supplémentaire permis (jamais enchaîné)');
-  r = C.dkCheck('commander', d99, mo, { br: 1, facts: facts(['Time Warp']) }); assert.deepEqual(lv(r), ['bad:Tours'], 'bracket 1 : interdit'); assert.match(r.issues[0].t, /interdits en bracket 1 : Time Warp/);
-  r = C.dkCheck('commander', d99, mo, { br: 2, facts: facts(['Time Warp', 'Temporal Manipulation']) }); assert.deepEqual(lv(r), ['bad:2']); assert.match(r.issues[0].t, /2 tours supplémentaires pour 1 permis en bracket 2/);
-  r = C.dkCheck('commander', d99, mo, { br: 3, facts: facts(['Time Warp', 'Temporal Manipulation']) }); assert.deepEqual(lv(r), ['warn:Tours'], 'bracket 3 : permis, à ne pas enchaîner');
+  assert.deepEqual(C.dkCheck('commander', d99, mo, { br: 2, facts: facts(['Time Warp']) }).issues, [], 'bracket 2 : un tour supplémentaire permis');
+  assert.deepEqual(C.dkCheck('commander', d99, mo, { br: 1, facts: facts(['Time Warp']) }).issues, [], 'bracket 1 : une carte aussi');
+  r = C.dkCheck('commander', d99, mo, { br: 2, facts: facts(['Time Warp', 'Temporal Manipulation']) }); assert.deepEqual(lv(r), ['bad:2']); assert.match(r.issues[0].t, /2 cartes de tour supplémentaire, une seule en bracket 2/);
+  r = C.dkCheck('commander', d99, mo, { br: 3, facts: facts(['Time Warp', 'Temporal Manipulation']) }); assert.deepEqual(lv(r), ['bad:2'], 'bracket 3 : une seule aussi');
+  assert.deepEqual(C.dkCheck('commander', d99, mo, { br: 4, facts: facts(['Time Warp', 'Temporal Manipulation']) }).issues, [], 'bracket 4 : permis');
   assert.deepEqual(C.dkCheck('commander', d99, mo, { br: 0, facts: facts(['Time Warp']) }).issues, [], 'bracket non choisi : pas de vérification');
 });
 test('BRACKET_RULES (brackets.js) : une table, un verdict (estimation, écarts)', () => {
   const B = require('../src/brackets.js'), f = o => ({ gc: [], mld: [], xt: [], c2: [], c3: [], ...o });
-  assert.deepEqual([1, 2, 3, 4, 5].map(b => B.brRule(b).gc), [0, 0, 3, Infinity, Infinity], 'Game Changers permis');
-  assert.deepEqual([1, 2, 3, 4, 5].map(b => B.brRule(b).xt), [0, 1, Infinity, Infinity, Infinity], 'tours supplémentaires permis');
-  assert.deepEqual([1, 2, 3, 4, 5].map(b => B.brRule(b).mld), [false, false, false, true, true], 'destruction massive de terrains');
-  assert.deepEqual([1, 2, 3, 4, 5].map(b => B.brRule(b).c2), ['no', 'no', 'late', 'ok', 'ok'], 'combos à 2 cartes');
+  assert.deepEqual([1, 2, 3, 4, 5].map(b => B.brRule(b).gc), [0, 0, 3, 6, Infinity], 'Game Changers permis');
+  assert.deepEqual([1, 2, 3, 4, 5].map(b => B.brRule(b).fm), [0, 0, 0, 3, Infinity], 'dont mana rapide permanent');
+  assert.deepEqual([1, 2, 3, 4, 5].map(b => B.brRule(b).xt), [1, 1, 1, Infinity, Infinity], 'tours supplémentaires permis');
+  assert.deepEqual([1, 2, 3, 4, 5].map(b => B.brRule(b).mld), [false, false, false, false, true], 'destruction massive de terrains');
+  assert.deepEqual([1, 2, 3, 4, 5].map(b => B.brRule(b).c2), ['no', 'no', 'no', 'ok', 'ok'], 'combos à 2 cartes');
   assert.equal(B.bracketEstimate(f({})), 2); assert.equal(B.bracketEstimate(f({ xt: ['Time Warp'] })), 2, 'un tour supplémentaire : bracket 2');
-  assert.equal(B.bracketEstimate(f({ xt: ['A', 'B'] })), 3); assert.equal(B.bracketEstimate(f({ gc: 1 })), 3); assert.equal(B.bracketEstimate(f({ gc: 4 })), 4);
-  assert.equal(B.bracketEstimate(f({ mld: ['Armageddon'] })), 4); assert.equal(B.bracketEstimate(f({ c2: ['A + B (x)'] })), 3); assert.equal(B.bracketEstimate(f({ c3: ['A + B + C (x)'] })), 3);
+  assert.equal(B.bracketEstimate(f({ xt: ['A', 'B'] })), 4); assert.equal(B.bracketEstimate(f({ gc: 1 })), 3); assert.equal(B.bracketEstimate(f({ gc: 4 })), 4); assert.equal(B.bracketEstimate(f({ gc: 7 })), 5);
+  assert.equal(B.bracketEstimate(f({ mld: ['Armageddon'] })), 5); assert.equal(B.bracketEstimate(f({ c2: ['A + B (x)'] })), 4); assert.equal(B.bracketEstimate(f({ c3: ['A + B + C (x)'] })), 3);
+  assert.equal(B.FAST_MANA.size, 12); assert.ok(B.isFastMana('Gaea’s Cradle') && B.isFastMana('Mana Vault') && !B.isFastMana('Sol Ring') && !B.isFastMana('Mana Crypt'), 'mana rapide permanent : la liste de Wizards, sans Sol Ring');
+  assert.equal(B.bracketEstimate(f({ gc: ['Mana Vault'] })), 4, 'mana rapide lu dans la liste des Game Changers'); assert.equal(B.bracketEstimate(f({ gc: ['Mana Vault', 'Mox Opal', 'Mox Amber', 'Chrome Mox'] })), 5);
+  assert.deepEqual(B.bracketBreaks(3, f({ gc: ['Mana Vault', 'Rhystic Study'] })).map(x => [x.k, x.t]), [['fm', 'Mana rapide permanent interdit en bracket 3 : Mana Vault']]);
+  assert.deepEqual(B.bracketBreaks(2, f({ gc: ['Mana Vault'] })).map(x => x.k), ['gc'], 'bracket 2 : dit une seule fois');
+  // étiquette posée avec les règles d'avant : gardée tant que la liste le permet, jamais baissée
+  assert.deepEqual([[1, {}], [3, {}], [3, { gc: ['Mana Vault'] }], [3, { c2: ['x'] }], [3, { mld: ['x'] }], [4, { gc: 6 }], [4, { gc: 7 }], [5, {}]].map(([b, o]) => B.bracketNow(b, f(o))), [1, 3, 4, 4, 5, 4, 5, 5]);
+  assert.deepEqual([[5, 2.2, 12], [5, 3.2, 8], [5, 2.5, 2], [4, 2, 12]].map(a => B.bracketTier(...a)), [5, 4, 4, 4], 'bracket 5 hors cEDH : cibles du 4');
   for (const n of [0, 1, 3, 4, 9]) assert.equal(C.edhBracket(n), B.bracketEstimate({ gc: n }), 'edhBracket : la même table');
-  for (const b of [1, 2, 3, 4, 5]) for (const o of [{ gc: ['X'] }, { gc: ['A', 'B', 'C', 'D'] }, { xt: ['T'] }, { xt: ['T', 'U'] }, { mld: ['M'] }, { c2: ['c'] }, { c3: ['c'] }]) {
+  for (const b of [1, 2, 3, 4, 5]) for (const o of [{ gc: ['X'] }, { gc: ['A', 'B', 'C', 'D'] }, { gc: ['Mana Vault'] }, { gc: ['Mana Vault', 'Mox Opal', 'Mox Amber', 'Chrome Mox'] }, { xt: ['T'] }, { xt: ['T', 'U'] }, { mld: ['M'] }, { c2: ['c'] }, { c3: ['c'] }]) {
     assert.equal(B.bracketOk(b, f(o)), !B.bracketBreaks(b, f(o)).some(x => x.lv === 'bad'), `bracket ${b}, ${JSON.stringify(o)} : bracketOk et bracketBreaks d'accord`);
   }
   assert.deepEqual(B.bracketBreaks(2, f({ xt: ['Time Warp'] })).map(x => x.lv), ['info'], 'bracket 2, Time Warp : permis, rappelé');

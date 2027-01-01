@@ -13,7 +13,7 @@ const dwRoleNames = bits => DW_GAUGES.filter(([r]) => r !== 'land' && bits & DW_
  *  → [{ k, name, why, s }] (s : plus bas = à retirer d'abord). Terrains de base proposés quand il y a trop de terrains. */
 function dwCuts(X, cmd, pack, prof, tgt, n) {
   const set = X.wiz || dwDefaults(), info = dwInfo(pack, set), b = DW_BRACKETS.find(x => x[0] === set.br) || DW_BRACKETS[2], nm = cmd ? cmd.names[0].split(',')[0] : '';
-  const R = DWB.brRule(b[0]), gcOver = prof.gc.length > R.gc, xtOver = prof.xt.length > R.xt, over = set.bud > 0 && dwSpent(prof, set) > set.bud, out = [];
+  const R = DWB.brRule(b[0]), gcOver = prof.gc.length > R.gc, fmOver = prof.gc.filter(DWB.isFastMana).length > R.fm, xtOver = prof.xt.length > R.xt, over = set.bud > 0 && dwSpent(prof, set) > set.bud, out = [];
   for (const c of X.main.values()) {
     if (BASIC_NAMES.has(c.key)) continue;
     const x = dwCard(c.key); if (!x || x.roles & DW_RB.land) continue;
@@ -23,6 +23,7 @@ function dwCuts(X, cmd, pack, prof, tgt, n) {
     if (low) s += 0.5; if (sur) s -= 0.15;
     const price = dwPrice(c.key, x, true);      // carte du deck : son prix dans la valeur du deck (dwProfile)
     if (dwGC(c.key, x) && gcOver) { s -= 0.6; why = T('Game Changer en trop pour le bracket {b}', { b: b[0] }); }      // règles du bracket : brackets.js
+    else if (fmOver && dwGC(c.key, x) && DWB.isFastMana(x.name)) { s -= 0.6; why = T('Mana rapide permanent en trop pour le bracket {b}', { b: b[0] }); }
     else if (x.fl & 4 && !R.mld) { s -= 1; why = T('Destruction massive de terrains : interdite en bracket {b}', { b: b[0] }); }
     else if (x.fl & 2 && xtOver) { s -= 0.6; why = T('Tour supplémentaire en trop pour le bracket {b}', { b: b[0] }); }
     else if (over && price > 500 && ownFree(c.key, X.id != null ? X.id : null) < 1) { s -= Math.min(0.5, price / Math.max(1, set.bud) * 2); why = T('Chère ({p}) alors que le deck dépasse le budget', { p: fmt(price, mkCur()) }); }

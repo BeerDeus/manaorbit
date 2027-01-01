@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { normKey, edhSlug, cardviewsOf, archidektList, archDay, GENERAL_THEMES } from './gen-edhrec.mjs';
 import { readMech, taxonomy } from './tools/card-mech-merge.mjs';
 import { readBriefs } from './tools/cmd-brief-merge.mjs';
+const { isFastMana, bracketNow, bracketTier } = createRequire(import.meta.url)('./src/brackets.js');      // règles des brackets : la même table que l'appli
 
 const here = dirname(fileURLToPath(import.meta.url));
 const UA = 'DeckDeal-deckdb/1.0 (+https://github.com/BeerDeus/manaorbit)';
@@ -120,18 +121,24 @@ export function cardRoles({ dc, tags, votes, decks, scry }) {
 
 /* ── Statistiques ───────────────────────────────────────────────────────────────────────────────── */
 const q = (sorted, p) => { if (!sorted.length) return 0; const i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return +(sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo)).toFixed(2); };
-/** Profil d'un deck : nombre de cartes de chaque rôle, coût moyen des non-terrains, « pas chères » (rampe ou pioche de coût ≤ 2, au sens de Karsten), Game Changers. */
+/** Profil d'un deck : nombre de cartes de chaque rôle, coût moyen des non-terrains, « pas chères » (rampe ou pioche de coût ≤ 2, au sens de Karsten), Game Changers (gc),
+ *  dont mana rapide permanent (fm), destruction massive de terrains (mld). */
 export function deckProfile(cards, info) {
-  const p = { n: 0, mv: 0, cheap: 0, gc: 0, nonland: 0 }; for (const r of ROLES) p[r] = 0; let mvSum = 0;
+  const p = { n: 0, mv: 0, cheap: 0, gc: 0, fm: 0, mld: 0, nonland: 0 }; for (const r of ROLES) p[r] = 0; let mvSum = 0;
   for (const [k, qty] of cards) {
     const c = info(k); p.n += qty; if (!c) continue;      // carte inconnue : comptée dans le deck, sans rôle
     for (const r of ROLES) if (c.roles & RB[r]) p[r] += qty;
     if (!(c.roles & RB.land)) { p.nonland += qty; mvSum += (c.cmc || 0) * qty; if ((c.roles & (RB.ramp | RB.draw)) && c.cmc <= 2) p.cheap += qty; }
-    if (c.gc) p.gc += qty;
+    if (c.gc) { p.gc += qty; if (c.fm) p.fm += qty; }
+    if (c.mld) p.mld += qty;
   }
   p.mv = p.nonland ? +(mvSum / p.nonland).toFixed(2) : 0;
   return p;
 }
+/** Niveau de jeu d'un deck du corpus (1 à 5, 0 : pas d'étiquette). L'étiquette Archidekt a pu être posée avec les règles d'avant le 14 décembre 2026 (4 et 5 réunis depuis en 5) :
+ *  elle monte si la liste dépasse les règles d'aujourd'hui, et un 5 qui n'est pas du cEDH compte avec les 4 (src/brackets.js, comme les cibles de l'appli). Combos et tours
+ *  supplémentaires ne comptent pas ici : souvent là par hasard, l'étiquette dit mieux ce que le joueur visait. */
+export const deckTier = (label, p) => (label ? bracketTier(bracketNow(label, { gc: p.gc, fm: p.fm, mld: p.mld }), p.mv, p.gc) : 0);
 const STAT_KEYS = [...ROLES, 'mv', 'cheap', 'gc'];
 /** Statistiques d'un groupe de profils : { n, <clé>: [p25, médiane, p75] }. */
 export function statsOf(profiles) {
@@ -573,12 +580,12 @@ export function aggregate(C, S, tagger, cmds, mech = null) {
     if (!mc) roles |= tagger.get(k) || 0; if (roles & RB.wipe) roles &= ~RB.removal;
     if (roles & RB.counter && roles & RB.removal && !/\b(destroy|exile) target|return target (creature|permanent|nonland)|sacrifices? an? /i.test(s.text || '')) roles &= ~RB.removal;      // contresort rangé « Removal » par les votes : pas un retrait
     if (s && /\bLand\b/.test(s.type) && !/\/\//.test(s.name)) roles = (roles & RB.ramp && /\{T\}: Add \{C\}\{C\}|Add \{C\}\{C\}/.test(s.text) ? RB.ramp : 0) | RB.land;      // terrain « rampe » (classement compris) : seulement s'il produit deux mana (Ancient Tomb) ; un terrain utilitaire (Phyrexian Tower, Nykthos) ne remplace pas une pierre de mana dans la cible
-    const cmc = s ? s.cmc : Number(m.cmc) || 0, gc = (s && s.gc) || m.gc ? 1 : 0;
+    const cmc = s ? s.cmc : Number(m.cmc) || 0, gc = (s ? s.gc : m.gc) ? 1 : 0;      // Scryfall tranche : une carte retirée de la liste y perd son drapeau (celui d'Archidekt, gardé dans le corpus, ne redescend jamais)
     const flags = (gc ? 1 : 0) | (m.xt || /take an extra turn/i.test(s ? s.text : '') ? 2 : 0) | (m.mld ? 4 : 0) | (m.tu || roles & RB.tutor ? 8 : 0) | (s.legal ? 0 : 16);      // 16 : interdite en Commander (légendaire gardée pour lire les decks qui l'ont)
     const row = [name, s ? s.ci : '', cmc, typeBits(s ? s.type : m.ty), roles, s ? s.eur : 0, flags, s && (/\bLand\b/.test(s.type) || roles & RB.ramp) ? s.prod : '', s && s.rank ? Math.min(65535, s.rank) : 0, s && !/\bLand\b/.test(String(s.type).split(' // ')[0]) ? String(s.mc || '').replace(/\s+\/\/\s+.*$/, '') : ''];      // [9] coût de mana (face avant) : symboles de couleur sans attendre la fiche
     if (mech) row.push(mc ? mechRow(mc, mech.tax) : null, subTypes(s.type, s.text));      // [10] mécaniques, [11] sous-types
     if (s.pt && typeBits(s.type) & 2) { while (row.length < 12) row.push(row.length === 10 ? null : ''); row.push(s.pt); }      // [12] créature : [force, endurance, mots-clés] de la face avant (null : * ou X) ; absente pour les autres cartes
-    cards.push(row); info.set(k, { roles, cmc, gc });
+    cards.push(row); info.set(k, { roles, cmc, gc, fm: gc && isFastMana(name) ? 1 : 0, mld: m.mld ? 1 : 0 });
   }
   cards.sort((a, b) => (a[0] < b[0] ? -1 : 1));
   // profils des decks du corpus
@@ -586,7 +593,7 @@ export function aggregate(C, S, tagger, cmds, mech = null) {
   for (const d of Object.values(C.decks)) {
     if (d.skip || !d.c || heldOut(d)) continue;      // decks du banc d'essai : jamais appris
     const p = deckProfile(d.c.map(([i, qq]) => [normKey(C.names[i]), qq]), k => info.get(k)); if (p.n < 90) continue;
-    const cm = cmdOf.get(normKey(C.names[d.cmd[0]] || '')); p.br = d.br; p.slug = cm ? cm.slug : ''; p.th = cm ? cm.themes.slice(0, 2).map(t => t[0]) : []; p.nc = cm ? cm.ci.length : 0; p.u = d.u;
+    const cm = cmdOf.get(normKey(C.names[d.cmd[0]] || '')); p.br = deckTier(d.br, p); p.slug = cm ? cm.slug : ''; p.th = cm ? cm.themes.slice(0, 2).map(t => t[0]) : []; p.nc = cm ? cm.ci.length : 0; p.u = d.u;
     profs.push(p); if (p.slug) (byCmd.get(p.slug) || byCmd.set(p.slug, []).get(p.slug)).push(p);
   }
   const tg = { all: statsOf(profs), br: {}, th: {}, nc: {}, recent: statsOf(profs.filter(p => p.u >= new Date(Date.now() - 365 * DAY).toISOString().slice(0, 10))) };

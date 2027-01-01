@@ -62,11 +62,11 @@ export const CASES = [
 export function coachCtx(srcDir, D) {
   const ctx = { console, Map, Set, Math, Number, String, Object, Array, JSON, Date, Infinity, isFinite, Promise, setTimeout, Float64Array, Uint8Array, Int32Array,
     DAY: 864e5, BASIC_NAMES: BASICS, ownKey: normKey, dmOf: () => null, collQty: () => 0, ownFree: () => 0, mkUs: () => false, PXT: null, T: (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v && v[k] != null ? v[k] : m), TN: (n, a, b, v) => (n > 1 ? b : a).replace(/\{(\w+)\}/g, (m, k) => k === 'n' ? n : v && v[k] != null ? v[k] : m),
-    LOC: () => 'fr-FR', fmt: (c) => (c / 100).toFixed(2) + ' €', mkCur: () => 'EUR', nf0: n => String(Math.round(n)), esc: s => String(s), haptic: () => {}, toast: () => {}, bdPaint: () => {}, bdMetaSoon: () => {}, bdList: () => {},
+    LOC: () => 'fr-FR', fmt: (c) => (c / 100).toFixed(2) + ' €', mkCur: () => 'EUR', nf0: n => String(Math.round(n)), num: (n, d = 1) => Number(n).toFixed(d), pct: n => Math.round(n) + ' %', esc: s => String(s), haptic: () => {}, toast: () => {}, bdPaint: () => {}, bdMetaSoon: () => {}, bdList: () => {},
     BD: { main: new Map(), cmdr: [], el: {} }, labOn: () => false, localStorage: null, sheets: [], EDH: undefined };
   vm.createContext(ctx);
   const files = ['brackets.js', 'deckwiz.js', 'deckmech.js', 'deckopt.js', 'decksim.js'].filter(f => existsSync(join(srcDir, f)));
-  vm.runInContext(files.map(f => readFileSync(join(srcDir, f), 'utf8')).join('\n;\n') + '\n;this.DW = DW; this.BD = BD;', ctx, { filename: 'coach.js' });
+  vm.runInContext(files.map(f => readFileSync(join(srcDir, f), 'utf8')).join('\n;\n') + '\n;this.DW = DW; this.BD = BD; this.brBad = (b, prof) => bracketBreaks(b, dwBrFacts(prof)).filter(x => x.lv === "bad").map(x => x.k);', ctx, { filename: 'coach.js' });
   ctx.DW.core = D; ctx.DW.byKey = ctx.dwIndex(D);
   for (const [s, p] of Object.entries(D.themes || {})) ctx.DW.th.set(s, { slug: s, ...p });
   return ctx;
@@ -107,7 +107,7 @@ async function buildCase(ctx, D, cs, seed) {
     BD.main = r.main; BD.wiz = r.wiz;
     const prof = ctx.dwProfile(), tgt = ctx.dwTargets(prof, cmd, pack, r.wiz), sim = r.sim || await ctx.dsimRun(BD, 1500);
     out.push({ id: r.v.id, main: [...r.main.values()].map(c => [c.key, c.qty]), sc: r.sc.total, k: r.draws || null, parts: r.sc.parts.map(p => Math.round(p.pts * 10) / 10), sim: simPick(sim),
-      prof: { n: prof.n, land: prof.land, mv: Math.round(prof.mv * 100) / 100, cents: prof.cents, gc: prof.gc.length, mld: prof.mld.length, xt: prof.xt.length, combos: prof.combos.length, wincon: prof.wincon, src: prof.src, need: prof.need }, tgt: { land: tgt.land, wincon: tgt.wincon },
+      prof: { n: prof.n, land: prof.land, mv: Math.round(prof.mv * 100) / 100, cents: prof.cents, gc: prof.gc.length, mld: prof.mld.length, xt: prof.xt.length, combos: prof.combos.length, brBad: [...ctx.brBad(cs.br || 3, prof)], wincon: prof.wincon, src: prof.src, need: prof.need }, tgt: { land: tgt.land, wincon: tgt.wincon },
       story: (() => { const st = typeof ctx.dwDeckStory === 'function' ? ctx.dwDeckStory(BD) : null; if (st) delete st.plan; return st && JSON.parse(JSON.stringify(st)); })() });
   }
   return { cmd: { ci: cmd.ci, slug, pack: !!pack }, vers: out };
@@ -131,11 +131,10 @@ function themeShare(spells, want, mech, scry) {
   return spells.length ? ok / spells.length : 0;
 }
 function checks(D, by, cs, cmd, v) {
-  const bad = [], ci = new Set([...cmd.ci]), b = cs.br || 3;
+  const bad = [], ci = new Set([...cmd.ci]);
   if (v.prof.n !== 100) bad.push('n=' + v.prof.n);
   for (const [k, q] of v.main) { const r = by.get(k); if (!r) continue; if ([...String(r[1])].some(c => !ci.has(c))) bad.push('couleur:' + k); if (q > 1 && !BASICS.has(k)) bad.push('doublon:' + k); if (r[6] & 16) bad.push('interdite:' + k); }
-  if (v.prof.gc > [0, 0, 0, 3, 99, 99][b]) bad.push('gc');
-  if (v.prof.mld && b <= 3) bad.push('mld'); if (v.prof.xt && b <= 2) bad.push('xt'); if (v.prof.combos && b <= 2) bad.push('combo');
+  bad.push(...v.prof.brBad);      // règles du bracket : src/brackets.js, comme l'appli
   const bud = v.id === 'eco' ? 0 : cs.bud || 0; if (bud && v.prof.cents > bud * 1.001) bad.push('budget');
   if (v.prof.land < v.tgt.land[0] || v.prof.land > v.tgt.land[2]) bad.push('terrains ' + v.prof.land + ' hors ' + v.tgt.land.join('-'));
   if (!(v.prof.wincon >= 1)) bad.push('sans wincon');

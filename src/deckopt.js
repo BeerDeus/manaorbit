@@ -68,6 +68,7 @@ function dsScore(X = BD, ctx = {}) {
   const rule = (bad, pts, t) => { if (bad) { pr -= pts; tips.push({ t, gain: pts }); } };
   const brBad = new Set(DWB.bracketBreaks(b[0], dwBrFacts(prof)).filter(x => x.lv === 'bad').map(x => x.k));      // règles du bracket : brackets.js (la même table que l'audit et l'éditeur)
   rule(brBad.has('gc'), 5, T('Trop de Game Changers pour le bracket {b}', { b: b[0] }));
+  rule(brBad.has('fm'), 5, T('Trop de mana rapide permanent pour le bracket {b}', { b: b[0] }));
   rule(brBad.has('mld'), 5, T('Destruction massive de terrains interdite en bracket {b}', { b: b[0] }));
   rule(brBad.has('xt'), 3, T('Trop de tours supplémentaires pour le bracket {b}', { b: b[0] }));
   rule(brBad.has('c2'), 5, T('Combo à 2 cartes interdit en bracket {b}', { b: b[0] }));

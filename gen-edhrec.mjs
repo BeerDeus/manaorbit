@@ -344,7 +344,10 @@ export async function cedhCommanders(all) {
     log(`  cEDH (EDHTop16, 6 derniers mois) : ${names.length} commandants, ${out.length} retrouvés dans la liste`); return out;
   } catch (e) { log('  cEDH : EDHTop16 indisponible (' + e.message + ')'); return []; }
 }
-async function archidekt(cmds, decks, prev = new Map(), all = cmds, pending = []) {
+/** Game Changers d'un deck Archidekt bracket 5 présenté comme cEDH : depuis décembre 2026, le bracket 5 (« Unlimited ») réunit le cEDH et les autres decks sans limite
+ *  (src/brackets.js › isCedh ; les decks cEDH du corpus en ont 10 à 19, les autres 1 à 9). */
+const CEDH_GC = 5, CEDH_CAND = 8;
+async function archidekt(cmds, decks, prev = new Map(), all = cmds, pending = [], gcs = new Set()) {
   if (!ARCH) return 0;
   const AR = ARCH_BASE, hd = { Accept: 'application/json' }, period = Math.floor(Date.now() / ARCH_PERIOD), rot = c => ARCH_ROT <= 1 || (hash32(c.slug) + period) % ARCH_ROT === 0;
   const until = Math.min(Date.now() + ARCH_MS, T0 + BUDGET_MS), st = { fresh: 0, reused: 0, fails: 0, tried: 0, off: 0, rejected: 0, renamed: 0 }, kinds = {};
@@ -377,6 +380,7 @@ async function archidekt(cmds, decks, prev = new Map(), all = cmds, pending = []
     const size = d.cards.reduce((a, x) => a + x[1], 0); if (size < 90 || size > 101) { st.rejected++; return null; }      // deck incomplet, ou cartes en trop (jetons, sideboard mal classé) : 98 à 100 cartes hors commandant attendues
     st.fresh++; return { slug: c.slug, src: 'archidekt', label: '', url: 'https://archidekt.com/decks/' + cand.id, cards: d.cards, u: d.u || cand.u, v: d.views || cand.views, p: d.eur };
   };
+  const cedhOk = d => !gcs.size || d.cards.filter(([n]) => gcs.has(normKey(n))).length >= CEDH_GC;      // liste des Game Changers indisponible : pas de tri
   let abort = false;
   const fail = (c, e) => { st.fails++; if (st.fails <= 5) log('   · archidekt', c.slug, e.message); if (e.fatal || (st.fails >= 4 && !st.fresh && !st.reused)) { log('  Archidekt injoignable ou format inattendu : abandon de cette source (les anciens decks sont gardés)'); abort = true; } };
   const put = l => { for (const d of l) { decks.push(d); kinds[d.k || 'ancien'] = (kinds[d.k || 'ancien'] || 0) + 1; } };
@@ -386,7 +390,7 @@ async function archidekt(cmds, decks, prev = new Map(), all = cmds, pending = []
     const have = (prev.get(c.slug) || []).filter(d => d.k === 'cedh').slice(0, 1);
     if (abort || (have.length && !rot(c)) || Date.now() > until) { put(have); continue; }
     st.tried++; let got = null;
-    try { for (const cand of (await candidates(c, { edhBracket: '5' }, 4)).rec) { const r = await read(c, cand); if (r) { got = { ...r, k: 'cedh' }; break; } } } catch (e) { fail(c, e); }
+    try { for (const cand of (await candidates(c, { edhBracket: '5' }, CEDH_CAND)).rec) { const r = await read(c, cand); if (r && cedhOk(r)) { got = { ...r, k: 'cedh' }; break; } } } catch (e) { fail(c, e); }
     put(got ? [got] : have);
   }
   // 2) Budget / Premium (ou Populaire)
@@ -500,13 +504,13 @@ async function main() {
   const top = cmds.slice(0, TOP);
   log(`${cmds.length} commandants au total ; decks moyens pour les ${top.length} premiers`);
   const { decks, kept } = await avgDecks(top);
-  const pending = []; await archidekt(kept, decks, prev, cmds, pending);
+  const gc = await gameChangers();
+  const pending = []; await archidekt(kept, decks, prev, cmds, pending, new Set(gc.map(normKey)));
   const prevCmds = prevArch(prev, kept.slice(0, ARCH_TOP));
   const names = new Set(); for (const c of cmds) for (const n of c.names) names.add(n); for (const d of decks) for (const [n] of d.cards) names.add(n); for (const { valid } of pending) for (const d of valid) for (const [n] of d.cards) names.add(n);
   log(`Scryfall : prix de ${names.size} cartes`);
   const { price, meta } = await scryInfo([...names]);
   if (pending.length || decks.some(d => d.src === 'archidekt')) log('  ' + priceArchidekt(decks, pending, cmds, price));
-  const gc = await gameChangers();
   const img = new Map(), priceByName = new Map();
   for (const c of cmds) {
     const m = meta.get(normKey(c.names[0])); if (m && m.img) img.set(c.slug, m.img);
