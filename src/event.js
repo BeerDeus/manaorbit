@@ -245,10 +245,10 @@ function evFind(x) {
   const z = x.zones[x.k], h = x.host, hr = h.getBoundingClientRect(), ar = z.a ? z.a.getBoundingClientRect() : hr, pad = z.pad || 0;
   const top = Math.max(hr.top, ar.top - pad, tourTopInEv()), bot = Math.min(hr.bottom, ar.bottom + pad, innerHeight - (document.body.classList.contains('nav-on') && !evSheetTop() ? 96 : 8), evDockTop());      // barre du bas : sous les feuilles (z-index), elle ne cache rien d'une feuille ouverte ; bouton fixe du bas de l'écran (.dock) : au-dessus
   const left = Math.max(hr.left, ar.left - pad, 0), right = Math.min(hr.right, ar.right + pad, innerWidth), S = (x.size || EV_PK) + 6;
-  const ok = bot - top >= S + 6 && right - left >= S + 6 && !(ar.bottom < 0 || ar.top > innerHeight), band = evAdBand();
+  const ok = bot - top >= S + 6 && right - left >= S + 6 && !(ar.bottom < 0 || ar.top > innerHeight), band = evAdBand();      // 6 px de marge : l'objet se balance (evFloat : 3 px, et ses coins en tournant)
   let hit = null;
   if (ok) {
-    const pts = []; for (let y = top + 3; y + S <= bot - 3; y += 11) if (!band || y + S <= band[0] || y >= band[1]) for (let xx = left + 3; xx + S <= right - 3; xx += 11) pts.push([xx, y]);
+    const pts = []; for (let y = top + 3; y + S <= bot - 3; y += 11) if (!band || y + S + 6 <= band[0] || y >= band[1] + 6) for (let xx = left + 3; xx + S <= right - 3; xx += 11) pts.push([xx, y]);
     let g = evSeed(x.s); for (let i = pts.length - 1; i > 0; i--) { g = (Math.imul(g, 1103515245) + 12345) >>> 0; const j = g % (i + 1); [pts[i], pts[j]] = [pts[j], pts[i]]; }
     x.el.style.visibility = 'hidden'; x.el.style.pointerEvents = 'none';
     for (const [px, py] of pts.slice(0, 160)) { const r = { left: px, top: py, right: px + S, bottom: py + S, width: S, height: S }; if (evFree(h, r)) { hit = [px + 3, py + 3]; break; } }
