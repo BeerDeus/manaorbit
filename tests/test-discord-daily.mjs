@@ -268,7 +268,8 @@ test('proxy.mjs : carte du jour annoncée dans #carte-mystère avec le ping du r
   const a = DS.posts.filter(x => x.ch === CH.mystere);
   assert.equal(a.length, 1, 'une annonce : ' + P.out()); assert.match(a[0].body.content, new RegExp(`^<@&${RL.mystere}> 🔮 \\*\\*Carte mystère n° \\d+ : une nouvelle carte t'attend !\\*\\*`));
   assert.deepEqual(a[0].body.allowed_mentions, { parse: [], roles: [RL.mystere] });
-  assert.ok(!P.out().includes(TOKEN), 'jeton jamais dans le journal'); assert.match(P.out(), /Carte mystère n° \d+ annoncée dans #carte-mystère \(rôle pingé\)/);
+  const said = /Carte mystère n° \d+ annoncée dans #carte-mystère \(rôle pingé\)/; for (let i = 0; i < 100 && !said.test(P.out()); i++) await sleep(50);      // le journal suit la réponse de Discord
+  assert.ok(!P.out().includes(TOKEN), 'jeton jamais dans le journal'); assert.match(P.out(), said);
   P.p.kill();
   DS.posts.length = 0;
   const Q = await proxyUp(19861, { ...base, DAILY_DIR: newDir(), DISCORD_DAILY_ANNOUNCE: '0', DISCORD_WEEKLY: '0' });

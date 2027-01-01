@@ -8311,7 +8311,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { splashMo
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="tasks" id="tasks" aria-live="polite"></div>
 <script>
-const DD_BUILD = '7648881a';
+const DD_BUILD = '0d434f28';
 const I18N_FILES = {"de":"i18n/de.75404ad2.js","en":"i18n/en.478f55df.js","es":"i18n/es.59bcb904.js","it":"i18n/it.aebc0823.js","pt":"i18n/pt.ba519194.js"};
 /* ── migrate.js : déménagement de card.m2s-photo.fr vers manaorbit.app (12 octobre 2026) — lu avant tout le reste ─────────────────────
    Les données gardées par le navigateur (localStorage « deckdeal:* » : collection, decks, échange, réglages…) dépendent de l'adresse du site.
@@ -43565,7 +43565,7 @@ function puJoin(code) {
   const hitOf = b => { const t = b.closest('[data-lp], .pu-t'); return { pos: Number(t.dataset.lp || t.dataset.pos), d: Number(b.dataset.lv || b.dataset.d) }; };
   const life = (pos, n) => { add({ pos, k: 'v', n }); const h = J.ecran && $(`.pu-t[data-pos="${pos}"] .pu-hit.${n < 0 ? 'm' : 'p'}`, wrap); if (h) h.classList.add('fl'); };
   wrap.addEventListener('pointerdown', e => {
-    const b = e.target.closest('.pu-lv-b, .pu-hit'); if (!b) return; const { pos, d } = hitOf(b);
+    const b = e.target.closest('.pu-lv-b, .pu-hit'); J.gh = !!b; if (!b) return; const { pos, d } = hitOf(b);      // gh : le dernier toucher était un − / + (son clic est à ignorer) ; un toucher ailleurs compte tout de suite
     const id = e.pointerId, o = J.hold.get(id); if (o) clearTimeout(o.t);
     const H = { pos, d, long: false, t: setTimeout(function rep() { if (J.hold.get(id) !== H) return; H.long = true; life(pos, d * 10); H.t = setTimeout(rep, 500); }, 450) };
     J.hold.set(id, H);
@@ -43575,7 +43575,7 @@ function puJoin(code) {
   wrap.addEventListener('contextmenu', e => { if (e.target.closest('.pu-lv-b, .pu-hit')) e.preventDefault(); });
   wrap.addEventListener('click', async e => {
     const lb = e.target.closest('.pu-lv-b, .pu-hit'), ghost = Date.now() - (J.ptr || 0) < 700;      // clavier : ±1 (le toucher, déjà compté au relâché : le clic qui suit est ignoré ;
-    if (lb || (ghost && !J.ecran)) { if (lb && !ghost) { const h = hitOf(lb); life(h.pos, h.d); } return; }      // l'écran 2, aux tuiles immobiles : seulement sur une moitié − / +, le nom reste touchable)
+    if (lb || (ghost && J.gh && !J.ecran)) { if (lb && !ghost) { const h = hitOf(lb); life(h.pos, h.d); } return; }      // l'écran 2, aux tuiles immobiles : seulement sur une moitié − / +, le nom reste touchable)
     const pu = J.ecran && e.target.closest('[data-pu]');      // écran 2 : bouton rond (menu), nom d'un joueur (sa fiche), « Fin du tour », retour à sa moitié
     if (pu) { const a = pu.dataset.pu; if (a === 'roll-x') { J.de = null; paint(); return; } if (a === 'menu') scrMenu(); else if (a === 'pl') { haptic('tap'); lvSheet(Number(pu.dataset.pos)); } else if (a === 'next') add({ pos: J.view.me, k: 't', n: 1 }); else if (a === 'see-me') { J.see = 'me'; haptic('tap'); paint(); } return; }
     const ls = e.target.closest('[data-lvs]'); if (ls) { haptic('tap'); lvSheet(Number(ls.dataset.lvs)); return; }
@@ -45831,10 +45831,10 @@ function evFind(x) {
   const z = x.zones[x.k], h = x.host, hr = h.getBoundingClientRect(), ar = z.a ? z.a.getBoundingClientRect() : hr, pad = z.pad || 0;
   const top = Math.max(hr.top, ar.top - pad, tourTopInEv()), bot = Math.min(hr.bottom, ar.bottom + pad, innerHeight - (document.body.classList.contains('nav-on') && !evSheetTop() ? 96 : 8), evDockTop());      // barre du bas : sous les feuilles (z-index), elle ne cache rien d'une feuille ouverte ; bouton fixe du bas de l'écran (.dock) : au-dessus
   const left = Math.max(hr.left, ar.left - pad, 0), right = Math.min(hr.right, ar.right + pad, innerWidth), S = (x.size || EV_PK) + 6;
-  const ok = bot - top >= S + 6 && right - left >= S + 6 && !(ar.bottom < 0 || ar.top > innerHeight), band = evAdBand();
+  const ok = bot - top >= S + 6 && right - left >= S + 6 && !(ar.bottom < 0 || ar.top > innerHeight), band = evAdBand();      // 6 px de marge : l'objet se balance (evFloat : 3 px, et ses coins en tournant)
   let hit = null;
   if (ok) {
-    const pts = []; for (let y = top + 3; y + S <= bot - 3; y += 11) if (!band || y + S <= band[0] || y >= band[1]) for (let xx = left + 3; xx + S <= right - 3; xx += 11) pts.push([xx, y]);
+    const pts = []; for (let y = top + 3; y + S <= bot - 3; y += 11) if (!band || y + S + 6 <= band[0] || y >= band[1] + 6) for (let xx = left + 3; xx + S <= right - 3; xx += 11) pts.push([xx, y]);
     let g = evSeed(x.s); for (let i = pts.length - 1; i > 0; i--) { g = (Math.imul(g, 1103515245) + 12345) >>> 0; const j = g % (i + 1); [pts[i], pts[j]] = [pts[j], pts[i]]; }
     x.el.style.visibility = 'hidden'; x.el.style.pointerEvents = 'none';
     for (const [px, py] of pts.slice(0, 160)) { const r = { left: px, top: py, right: px + S, bottom: py + S, width: S, height: S }; if (evFree(h, r)) { hit = [px + 3, py + 3]; break; } }

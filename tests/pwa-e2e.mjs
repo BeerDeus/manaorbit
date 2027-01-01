@@ -11,7 +11,7 @@ const up = http.createServer((req, res) => { res.writeHead(200, { 'Content-Type'
 await new Promise(r => up.listen(0, '127.0.0.1', r));
 const proxy = spawn('node', ['server/proxy.mjs'], { env: { ...process.env, EDH_SOURCE_URL: '', PORT: '18801', CARDTRADER_TOKEN: 'tok', CT_UPSTREAM: `http://127.0.0.1:${up.address().port}/api/v2` }, stdio: 'ignore' });
 process.on('exit', () => { try { proxy.kill(); } catch {} });
-await new Promise(r => setTimeout(r, 700));
+for (let i = 0; i < 600; i++) { try { if ((await fetch('http://127.0.0.1:18801/__ping')).ok) break; } catch { /* pas encore prêt */ } await new Promise(r => setTimeout(r, 50)); }
 const URL0 = 'http://127.0.0.1:18801/';
 const browser = await chromium.launch({ executablePath: (process.env.CHROMIUM || '/opt/pw-browsers/chromium'), args: ['--no-sandbox'] });
 const fonts = r => r.abort();

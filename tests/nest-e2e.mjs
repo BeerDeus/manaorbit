@@ -102,8 +102,9 @@ const w2 = await startWorld({ port: 19888, env: { EVENT: '1', EVENT_SECRET: 'e2e
   ok('« Passer au jour suivant » (aperçu) : jeudi → vendredi saint');
   // « Badges débloqués » (aperçu) : les 4 paliers en couleur, l'ultime animé ; rien de gardé
   await p.evaluate(() => openSettings()); await p.waitForSelector('#setEvPvB');
+  await p.waitForFunction(() => prgNow().m.days > 0, null, { timeout: 15000 });      // jour d'activité (15 XP) compté quelques secondes après l'ouverture : avant la mesure
   const xp0 = await p.evaluate(() => prgNow().xp);
-  await p.$eval('#setEvPvB', i => { i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })); });
+  await p.evaluate(() => { const i = document.getElementById('setEvPvB'); i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })); });      // trouvé et touché d'un trait : les réglages se repeignent (un élément détaché n'enverrait rien)
   await p.evaluate(() => { while (sheets.length) sheets[sheets.length - 1].close(); evHomePaint(); });
   assert.equal(await p.$$eval('#hmEvent .hm-ev-bdg .evb.got', l => l.length), 4); assert.equal(await p.$$eval('#hmEvent .hm-ev-bdg .evb.ult', l => l.length), 1, 'l\'ultime : couronne animée');
   assert.equal(await p.evaluate(id => evBadges().find(b => b.ev === id).v(), ED.id), 6);
@@ -112,7 +113,7 @@ const w2 = await startWorld({ port: 19888, env: { EVENT: '1', EVENT_SECRET: 'e2e
   await shot(p, 'badges-debloques');
   assert.equal(await p.evaluate(id => (JSON.parse(localStorage.getItem('deckdeal:prg:got') || '{}') || {})['ev_' + id], ED.id), undefined, 'rien de gardé dans les badges acquis');
   await p.evaluate(() => { while (sheets.length) sheets[sheets.length - 1].close(); openSettings(); }); await p.waitForSelector('#setEvPvB');
-  await p.$eval('#setEvPvB', i => { i.checked = false; i.dispatchEvent(new Event('change', { bubbles: true })); });
+  await p.evaluate(() => { const i = document.getElementById('setEvPvB'); i.checked = false; i.dispatchEvent(new Event('change', { bubbles: true })); });
   await p.evaluate(() => { while (sheets.length) sheets[sheets.length - 1].close(); evHomePaint(); });
   assert.equal(await p.$$eval('#hmEvent .hm-ev-bdg .evb.got', l => l.length), 0, 'coupé : les vrais paliers (aucun)');
   ok('« Badges débloqués » (aperçu) : 4 paliers en couleur, l\'ultime animé (accueil, fiche des badges), rien de gardé');

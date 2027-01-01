@@ -51,7 +51,8 @@ const placed = await p.evaluate(async b => {
   EV.st.me.spots.forEach((x, i) => { EV_HIDE[x.s] = () => bl[i % bl.length]; });
   for (let y = 0; y <= document.documentElement.scrollHeight; y += 70) {
     scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => setTimeout(r, 60)); evScan(); await new Promise(r => setTimeout(r, 60)); evScan();
-    for (const [s, x] of EV.pks) if (x.ok && !seen.has(s)) { seen.add(s); const r = x.el.getBoundingClientRect(); out.push({ s, y, top: Math.round(r.top), bottom: Math.round(r.bottom), inBand: r.bottom > b[0] && r.top < b[1] }); }
+    for (const [s, x] of EV.pks) if (x.ok && !seen.has(s)) { seen.add(s); for (const a of x.el.getAnimations()) { a.pause(); a.currentTime = 1700; } const r = x.el.getBoundingClientRect();      // au plus haut de son balancement (evFloat, 3,4 s) : même mesure à chaque fois
+       out.push({ s, y, top: Math.round(r.top), bottom: Math.round(r.bottom), inBand: r.bottom > b[0] && r.top < b[1] }); }
     for (const [s, x] of EV.pks) if (x.ok) { evUnmount(s); seen.delete(s); }      // reposé au pas suivant : chaque position de défilement est essayée
   }
   return out;

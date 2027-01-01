@@ -26,7 +26,7 @@ assert.equal(await p.$eval('.plc-col[aria-checked="true"]', b => b.dataset.c), '
 await p.click('.sheet [data-ok]');
 await p.waitForFunction(() => document.querySelectorAll('.plc-card:not([data-p=""])').length === 1);
 const red = await p.evaluate(() => Object.keys(COLL.places)[0]);
-assert.match(await txt(p, '.plc-card'), /Classeur Classeur rouge 0 carte/); assert.match(await txt(p, '.plc-card[data-p=""]'), /Non rangé 3 cartes/);
+assert.match(await txt(p, '.plc-card'), /Classeur ?Classeur rouge ?0 carte/); assert.match(await txt(p, '.plc-card[data-p=""]'), /Non rangé ?3 cartes/);      // espaces absentes tant que l'écran n'est pas encore affiché
 await p.screenshot({ path: 'shots/places-1-rangement.png' });
 ok('Rangement : emplacement créé (classeur par défaut)');
 
