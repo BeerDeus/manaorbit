@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04      # pas ubuntu-latest (26.04 depuis novembre 2026) : Playwright 1.56 n'y installe pas Chromium
     timeout-minutes: 120      # la série seule dépasse 60 min depuis octobre 2026 (coupée avant la fin : « cancelled »)
     steps:
       - uses: actions/checkout@v4
