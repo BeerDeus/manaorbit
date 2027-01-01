@@ -3,7 +3,7 @@
 //   1. Mana Crypt, non possédée : « Pas légale en Commander » dans l'éditeur (pastille, alerte du résumé) et dans le viewer (pastille, rappel) ; sans fiche Scryfall : la base du coach ;
 //   2. EDHREC coupé : pastilles GC dans l'éditeur et le viewer (Scryfall game_changer, puis la base du coach) ;
 //   3. Time Warp en bracket 2 : même verdict pour l'audit du coach, le résumé de l'éditeur (dkCheck), le bracket estimé, la note et le générateur ;
-//      2 tours supplémentaires en bracket 2 et 1 en bracket 1 : refusés partout ;
+//      2 cartes de tour supplémentaire en bracket 2 : refusées partout ; une seule en bracket 1 : permise ;
 //   4. migration du cache des fiches (dm:meta) : une fiche ancienne (sans légalité) est relue et complétée, ses autres champs gardés.
 // Captures (FICHE_SHOTS=<dossier>) : 393 × 852, échelle 2, thème clair.
 import './setup-env.mjs';
@@ -75,7 +75,7 @@ assert.equal(await hasGC('rhystic study'), true);
 assert.deepEqual(await p.evaluate(() => { const m = DM['mana crypt']; delete DM['mana crypt']; const r = cardLegal('mana crypt', 'commander'); DM['mana crypt'] = m; return [r, cardLegal('unknown card', 'commander')]; }), [false, null], 'sans fiche Scryfall : la base du coach (drapeau 16) ; inconnue : null');
 ok('base du coach : GC et légalité quand Scryfall ne dit rien');
 
-/* ── 3) Time Warp en bracket 2 : un tour supplémentaire, permis (jamais enchaîné), partout ─────────────── */
+/* ── 3) Time Warp en bracket 2 : un tour supplémentaire, permis, partout ─────────────── */
 const verdict = () => p.evaluate(() => {
   const prof = dwProfile(), cmd = dwCmdOf(), pack = DW.cmd.get(cmd.slug) || null, tgt = dwTargets(prof, cmd, pack);
   const audit = [...new DOMParser().parseFromString(dwBracketHtml(prof, BD.wiz), 'text/html').querySelectorAll('li')].map(li => (li.className || 'info') + ':' + li.textContent);
@@ -86,7 +86,7 @@ const verdict = () => p.evaluate(() => {
 await p.evaluate(() => dwPack('c', 'talrand-sky-summoner'));
 await p.evaluate(() => { BD.main.delete('mana crypt'); BD.main.delete('rhystic study'); BD.main.delete('mystical tutor'); BD.wiz = { ...dwDefaults(), br: 2 }; bdPaint(); });
 let v = await verdict();
-assert.ok(v.audit.some(l => /^info:Tour supplémentaire permis en bracket 2 \(1 au plus, jamais enchaîné\) : Time Warp/.test(l)), 'audit du coach : permis, rappelé — ' + v.audit.join(' | '));
+assert.ok(v.audit.some(l => /^info:Tour supplémentaire permis en bracket 2, sans chercher à en prendre plusieurs : Time Warp/.test(l)), 'audit du coach : permis, rappelé — ' + v.audit.join(' | '));
 assert.ok(!v.audit.some(l => /^(bad|warn):/.test(l)), 'audit : rien de refusé');
 assert.ok(!v.sum.some(t => /tour/i.test(t)), 'résumé de l\'éditeur : rien sur les tours supplémentaires — ' + v.sum.join(' | '));
 assert.equal(v.est, 2, 'bracket estimé : 2');
@@ -97,19 +97,19 @@ v = await verdict(); assert.ok(v.sug.includes('time warp'), 'sans tour suppléme
 assert.ok(!v.sug.includes('mana crypt'), 'Mana Crypt : jamais proposée (interdite)');
 await p.evaluate(() => { BD.main.set('time warp', { key: 'time warp', name: 'Time Warp', qty: 1 }); BD.main.set('temporal manipulation', { key: 'temporal manipulation', name: 'Temporal Manipulation', qty: 1 }); BD.main.set('island', { key: 'island', name: 'Island', qty: 93 }); bdPaint(); });
 v = await verdict();
-assert.ok(v.audit.some(l => /^bad:2 tours supplémentaires pour 1 permis en bracket 2/.test(l)), 'audit : 2 tours supplémentaires refusés en bracket 2');
-assert.ok(v.sum.some(t => /^bad:2 tours supplémentaires pour 1 permis en bracket 2/.test(t)), 'résumé de l\'éditeur : le même refus');
-assert.match(await txt(p, '#bdSum'), /2 tours supplémentaires pour 1 permis en bracket 2/);
-assert.equal(v.est, 3, 'bracket estimé : 3');
+assert.ok(v.audit.some(l => /^bad:2 cartes de tour supplémentaire, une seule en bracket 2/.test(l)), 'audit : 2 tours supplémentaires refusés en bracket 2');
+assert.ok(v.sum.some(t => /^bad:2 cartes de tour supplémentaire, une seule en bracket 2/.test(t)), 'résumé de l\'éditeur : le même refus');
+assert.match(await txt(p, '#bdSum'), /2 cartes de tour supplémentaire, une seule en bracket 2/);
+assert.equal(v.est, 4, 'bracket estimé : 4');
 if (v.tips) assert.ok(v.tips.some(t => /Trop de tours supplémentaires pour le bracket 2/.test(t)), 'note : pénalité');
 await shot(p, 'editeur-bracket2-deux-tours');
 await p.evaluate(() => { BD.main.delete('temporal manipulation'); BD.wiz.br = 1; bdPaint(); });
 v = await verdict();
-assert.ok(v.audit.some(l => /^bad:Tours supplémentaires interdits en bracket 1 : Time Warp/.test(l)) && v.sum.some(t => /^bad:Tours supplémentaires interdits en bracket 1/.test(t)), 'bracket 1 : refusé partout');
-await p.evaluate(() => { BD.main.delete('time warp'); }); v = await verdict(); assert.ok(!v.sug.includes('time warp') && !v.sug.includes('temporal manipulation'), 'bracket 1 : jamais proposé');
+assert.ok(v.audit.some(l => /^info:Tour supplémentaire permis en bracket 1/.test(l)) && !v.sum.some(t => /tour/i.test(t)), 'bracket 1 : une carte, permise');
+await p.evaluate(() => { BD.main.delete('time warp'); }); v = await verdict(); assert.ok(v.sug.includes('time warp'), 'bracket 1 : proposé s\'il n\'y en a pas');
 await p.evaluate(() => { BD.wiz.ba = 1; BD.main.set('time warp', { key: 'time warp', name: 'Time Warp', qty: 1 }); bdPaint(); });
 assert.ok(!(await p.evaluate(() => bdCheck().issues.map(i => i.t))).some(t => /tour/i.test(t)), 'bracket « estimé » (jamais choisi) : l\'éditeur ne juge pas le bracket');
-ok('Time Warp : même verdict pour l\'audit, l\'éditeur, le bracket estimé, la note et le générateur (bracket 2 : 1 permis ; 2 refusés ; bracket 1 : refusé)');
+ok('Time Warp : même verdict pour l\'audit, l\'éditeur, le bracket estimé, la note et le générateur (brackets 1 et 2 : 1 permis ; 2 refusés)');
 await p.evaluate(() => bdClose(true)); await p.waitForFunction(() => !document.querySelector('.bd'));
 
 /* ── 4) Viewer : Mana Crypt signalée, GC présents (EDHREC coupé) ─────────────── */

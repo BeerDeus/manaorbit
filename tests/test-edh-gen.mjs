@@ -104,7 +104,7 @@ function fake({ lists = true, scryList = false, noArch = false, gc = 'ok', archN
         return send({ has_more: false, data: Array.from({ length: gc === 'few' ? 3 : 25 }, (_, i) => ({ name: i === 0 ? 'Fire // Ice' : i === 1 ? 'Carte 1' : 'Game Changer ' + i })) });
       }
       if (u.pathname === '/scry/cards/search') { seen.search++; return send({ has_more: false, data: scryList ? NAMES.map(n => ({ name: n, color_identity: ['G'] })) : [] }); }
-      // Archidekt : archN decks par commandant (ids 100 + i + 1000 j, du plus au moins vu, le j-ième coûte 1 + 2j € la carte) ; bracket 5 : un deck cEDH (id 20100 + i).
+      // Archidekt : archN decks par commandant (ids 100 + i + 1000 j, du plus au moins vu, le j-ième coûte 1 + 2j € la carte) ; bracket 5 : un deck puissant sans Game Changers, plus vu (id 21100 + i), puis un deck cEDH (id 20100 + i, 5 Game Changers).
       // Decks suivants (j ≥ 1) : une carte chère (Carte 3 : 9,99 € chez Scryfall) → Premium.
       // Le 3e commandant (carte à deux faces) n'est trouvé que sous son nom complet « Recto // Verso » ; oldArch : decks mis à jour il y a 2 ans.
       if (u.pathname === '/arch/decks/v3/') {
@@ -112,7 +112,7 @@ function fake({ lists = true, scryList = false, noArch = false, gc = 'ok', archN
         if (c === NAMES[2]) return send({ count: -1, next: null, results: [], message: 'No commander name `' + c + '` was found' });
         if (c === NAMES[2] + ' // Verso') c = NAMES[2];
         const i = NAMES.indexOf(c), at = oldArch ? '2024-01-02T03:04:05Z' : REC;
-        if (u.searchParams.get('edhBracket') === '5') return send({ results: [{ id: 20100 + i, name: 'cEDH ' + c, viewCount: 8000, updatedAt: at, size: 100, edhBracket: 5 }] });
+        if (u.searchParams.get('edhBracket') === '5') return send({ results: [{ id: 21100 + i, name: 'Unlimited ' + c, viewCount: 9000, updatedAt: at, size: 100, edhBracket: 5 }, { id: 20100 + i, name: 'cEDH ' + c, viewCount: 8000, updatedAt: at, size: 100, edhBracket: 5 }] });
         return send({ count: archN, next: null, results: Array.from({ length: archN }, (_, j) => ({ id: 100 + i + 1000 * j, name: (j ? 'Autre deck ' : 'Deck ') + c, viewCount: 4200 - j * 100, updatedAt: at, size: 100, edhBracket: j === 0 ? 3 : null })) });
       }
       if (u.pathname === '/scry/cards/named') return u.searchParams.get('exact') === NAMES[2] ? send({ name: NAMES[2] + ' // Verso' }) : send({ object: 'error' }, 404);
@@ -122,7 +122,7 @@ function fake({ lists = true, scryList = false, noArch = false, gc = 'ok', archN
         const b = JSON.parse(body); if (!(b.extensions && b.extensions['pastoria-id'] === '0123456789abcdef0123456789abcdef')) return send({ errors: ['Only persisted queries are allowed in production. Plain text queries are disabled.'] });
         seen.top16 = (seen.top16 || 0) + 1; assert.equal(b.variables.timePeriod, 'SIX_MONTHS'); assert.equal(b.variables.count, 100); return send({ data: { commanders: { edges: [{ node: { name: NAMES[0] } }, { node: { name: 'Inconnu / Personne' } }] } } }); }
       const a = /^\/arch\/decks\/(\d+)\/$/.exec(u.pathname);
-      if (a) { seen.archDeck++; const id = Number(a[1]), n = NAMES[(id - 100) % 1000], eur = id >= 20000 ? 9 : 1 + 2 * Math.floor(id / 1000), pr = { prices: { cm: eur } }, at = oldArch ? '2024-01-02T03:04:05Z' : REC; return send({ name: 'Deck ' + n, viewCount: 4200, updatedAt: at, cards: [{ quantity: 1, categories: ['Commander'], card: { oracleCard: { name: n }, ...pr } }, ...CARDS.slice(10, 80).map((c, x) => ({ quantity: 1, categories: [], card: { oracleCard: { name: x === 0 && id >= 1000 && id < 20000 ? 'Carte 3' : c }, ...pr } })), { quantity: id === 101 ? 80 : 25, categories: [], card: { oracleCard: { name: 'Forest' }, prices: { cm: 0.02 } } }] }); }      // 70 + 25 = 95 cartes ; le 1er deck du 2e commandant : 150 (écarté)
+      if (a) { seen.archDeck++; const id = Number(a[1]), n = NAMES[(id - 100) % 1000], eur = id >= 20000 ? 9 : 1 + 2 * Math.floor(id / 1000), pr = { prices: { cm: eur } }, at = oldArch ? '2024-01-02T03:04:05Z' : REC; return send({ name: 'Deck ' + n, viewCount: 4200, updatedAt: at, cards: [{ quantity: 1, categories: ['Commander'], card: { oracleCard: { name: n }, ...pr } }, ...CARDS.slice(10, 80).map((c, x) => ({ quantity: 1, categories: [], card: { oracleCard: { name: id >= 20000 && id < 21000 && x < 5 ? 'Game Changer ' + (x + 2) : x === 0 && id >= 1000 && id < 20000 ? 'Carte 3' : c }, ...pr } })), { quantity: id === 101 ? 80 : 25, categories: [], card: { oracleCard: { name: 'Forest' }, prices: { cm: 0.02 } } }] }); }      // 70 + 25 = 95 cartes ; le 1er deck du 2e commandant : 150 (écarté)
       send({ error: 'nf' }, 404);
     });
   });
@@ -233,14 +233,14 @@ test('Archidekt : Budget / Premium / Populaire / cEDH, incrémental (decks connu
     assert.ok(b0.p > 0 && p0.p > b0.p * 1.25, 'Budget moins cher que Premium : ' + b0.p + ' / ' + p0.p); assert.equal(b0.u, REC.slice(0, 10)); assert.equal(b0.v, 4200); assert.equal(arch().find(d => d.k === 'cedh').url, 'https://archidekt.com/decks/20100');
     assert.equal(readBin(out).decks.find(d => d.src === 'edhrec').k, 'avg', 'deck moyen : type avg');
     assert.equal(raw().dk.find(d => d[1] === 'archidekt').length, 8, 'type, date, vues, prix écrits');
-    assert.equal(f.seen.arch, 6, '4 commandants (le 3e cherché deux fois : nom à deux faces) + 1 cEDH'); assert.equal(f.seen.archDeck, 9, '8 decks lus (dont celui écarté) + le cEDH');
+    assert.equal(f.seen.arch, 6, '4 commandants (le 3e cherché deux fois : nom à deux faces) + 1 cEDH'); assert.equal(f.seen.archDeck, 10, '8 decks lus (dont celui écarté) + le bracket 5 qui n\'est pas du cEDH + le cEDH');
     // 2e passage, hors rotation : tout est gardé, rien n'est cherché
     f.seen.arch = 0; f.seen.archDeck = 0; const r2 = await run(f.base, env, out); assert.equal(r2.code, 0, r2.o);
     assert.equal(f.seen.arch, 0); assert.equal(f.seen.archDeck, 0); assert.deepEqual(arch().map(d => d.url + d.k).sort(), kinds.length && arch().map(d => d.url + d.k).sort()); assert.match(r2.o, /4 commandants gardés du fichier précédent, 0 à chercher/);
     // rotation : tout le monde est cherché, mais un deck connu et pas modifié n'est pas relu (seul celui écarté l'est)
     const before = arch().map(d => d.url + d.k).sort();
     f.seen.arch = 0; f.seen.archDeck = 0; assert.equal((await run(f.base, { ...env, EDH_ARCH_ROT: '1' }, out)).code, 0);
-    assert.equal(f.seen.arch, 6); assert.equal(f.seen.archDeck, 1, 'decks connus réutilisés'); assert.deepEqual(arch().map(d => d.url + d.k).sort(), before);
+    assert.equal(f.seen.arch, 6); assert.equal(f.seen.archDeck, 2, 'decks connus réutilisés (relus : les deux écartés)'); assert.deepEqual(arch().map(d => d.url + d.k).sort(), before);
     const pv = loadPrev(out), cs = [...pv.keys()].map(slug => ({ slug }));
     assert.equal(prevArch(pv, cs), 4, 'commandants avec un deck (hors cEDH)'); assert.equal(prevArch(pv, cs.slice(0, 2)), 2, 'garde-fou : seuls les commandants traités comptent');
     assert.equal(loadPrev(join(dir, 'absent.bin.gz')).size, 0); assert.equal(pv.size, 4); assert.equal(loadPrev(join(dir, 'x.tsv')).size, 0); assert.equal(pv.get(slugOf(NAMES[0])).find(d => d.k === 'budget').u, REC.slice(0, 10));

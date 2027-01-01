@@ -1,0 +1,19 @@
+{
+ "Quoi de neuf": "Novedades",
+ "Les brackets Commander ont changé": "Los brackets de Commander han cambiado",
+ "Wizards a refait les brackets, l'échelle de 1 à 5 qui dit la puissance d'un deck Commander. Mana Orbit suit les nouvelles règles.": "Wizards ha rehecho los brackets, la escala de 1 a 5 que indica la potencia de un mazo Commander. Mana Orbit sigue las nuevas reglas.",
+ "Les cinq brackets": "Los cinco brackets",
+ "Deck à thème, pour le plaisir. Aucun Game Changer.": "Mazo temático, por diversión. Sin Game Changers.",
+ "Niveau d'un deck préconstruit. Aucun Game Changer.": "Nivel de un mazo preconstruido. Sin Game Changers.",
+ "3 Game Changers au plus. Nouveau : ni mana rapide permanent (Mana Vault, Ancient Tomb…), ni combo à 2 cartes.": "3 Game Changers como máximo. Novedad: ni maná rápido permanente (Mana Vault, Ancient Tomb…) ni combos de 2 cartas.",
+ "Nouveau palier : 6 Game Changers au plus, dont 3 de mana rapide permanent. Combos permis.": "Nuevo nivel: 6 Game Changers como máximo, 3 de ellos de maná rápido permanente. Combos permitidos.",
+ "Aucune limite, compétition (cEDH) comprise. Il réunit les anciens brackets 4 et 5.": "Sin límites, competición (cEDH) incluida. Reúne los antiguos brackets 4 y 5.",
+ "Game Changers : les cartes les plus marquantes du format, 59 aujourd'hui. Griselbrand et Sylvan Primordial ne sont plus bannis et rejoignent la liste.": "Game Changers: las cartas más influyentes del formato, 59 hoy. Griselbrand y Sylvan Primordial ya no están prohibidos y se suman a la lista.",
+ "Dans Mana Orbit": "En Mana Orbit",
+ "<b>Coach et éditeur</b> : conseils, suggestions et alertes suivent ces règles": "<b>Coach y editor</b>: consejos, sugerencias y avisos siguen estas reglas",
+ "<b>Bracket estimé</b> : plus juste, et il va maintenant jusqu'à 5": "<b>Bracket estimado</b>: más preciso, y ahora llega hasta 5",
+ "<b>Tes decks</b> : rien n'a été modifié. Le coach peut les réévaluer, et c'est toi qui décides": "<b>Tus mazos</b>: no se ha modificado nada. El coach puede reevaluarlos, y tú decides",
+ "<b>Tes decks</b> : rien n'a été modifié": "<b>Tus mazos</b>: no se ha modificado nada",
+ "Réévaluer mon deck": "Reevaluar mi mazo",
+ "Réévaluer mes {n} decks": "Reevaluar mis {n} mazos"
+}

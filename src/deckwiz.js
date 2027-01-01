@@ -23,11 +23,11 @@ const DW_GAUGES = [
 /** Modèle de base : [min, cible, max] d'un deck casual (brackets 2-3), d'après docs/deckbuilder/recherche.md § 8.3 (Karsten, The Command Zone 2025, MTGGoldfish,
  *  Draftsim, médianes des decks moyens EDHREC). Une carte compte dans toutes ses catégories ; les terrains suivent la formule de Karsten (dwLandTarget). */
 const DW_BASE = { land: [35, 38, 41], ramp: [8, 10, 15], draw: [8, 11, 18], removal: [5, 8, 12], wipe: [1, 3, 5], counter: [0, 2, 6], protect: [2, 4, 8], tutor: [0, 1, 3], recursion: [1, 2, 6], wincon: [1, 2, 5], mv: [2.8, 3.0, 3.3], cheap: [5, 7, 12], gc: [0, 0, 0] };
-/** Écarts par bracket (§ 8.4) : remplacent la ligne du modèle de base. */
+/** Écarts par niveau de jeu (§ 8.4 ; brackets.js › bracketTier : 5 = cEDH, un bracket 5 qui n'en est pas suit le 4) : remplacent la ligne du modèle de base. */
 const DW_BR_ADJ = {
   1: { wipe: [1, 2, 4], tutor: [0, 0, 1], counter: [0, 1, 3], protect: [2, 3, 6] },
   3: { tutor: [0, 2, 5] },
-  4: { ramp: [9, 12, 16], removal: [5, 7, 11], counter: [3, 4, 6], tutor: [2, 4, 6], mv: [2.6, 2.85, 3.1], gc: [0, 6, 99] },
+  4: { ramp: [9, 12, 16], removal: [5, 7, 11], counter: [3, 4, 6], tutor: [2, 4, 6], mv: [2.6, 2.85, 3.1], gc: [0, 3, 6] },
   5: { ramp: [12, 17, 20], draw: [8, 9, 12], removal: [4, 6, 9], wipe: [0, 1, 2], counter: [7, 9, 10], tutor: [7, 10, 12], protect: [2, 3, 5], mv: [2.1, 2.3, 2.5], gc: [0, 15, 99] },
 };
 /** Archétypes (thèmes EDHREC, § 8.6) : rôles qui changent, et écart de terrains (d) par rapport à la formule. */
@@ -52,18 +52,16 @@ const DW_ARCH = {
 /** Mécaniques choisies (assistant) → archétype de cibles. */
 const DW_ARCH_MECH = { 'group-hug': 'group-hug', politics: 'politics', pillowfort: 'pillow-fort', enchantments: 'enchantress', attack: 'aggro', voltron: 'voltron', spells: 'spellslinger', landfall: 'landfall', 'tokens-creature': 'tokens', sacrifice: 'aristocrats', 'dies-trigger': 'aristocrats' };
 /** Règles du bracket des réglages (brackets.js) : globales dans l'appli et les vm du banc d'essai, require dans Node. */
-const DWB = typeof module !== 'undefined' && module.exports ? require('./brackets.js') : { brRule, bracketEstimate, bracketBreaks };
-/** Brackets officiels (Wizards, mise à jour du 9 février 2026) : nom traduit (anglais officiel : Exhibition, Core, Upgraded, Optimized, cEDH), ce qui est permis (texte), Game Changers permis (99 : sans limite ; lu dans brackets.js › BRACKET_RULES,
- *  comme les autres règles : brRule). Tuteurs : plus de limite depuis octobre 2025. */
-/** Textes traduits ; dans Node (test-deckdb.mjs charge ce fichier par require), sans dictionnaire : texte français. */
-const dwT = typeof T === 'function' ? T : s => s;
+const DWB = typeof module !== 'undefined' && module.exports ? require('./brackets.js') : { BRACKET_REV, BRACKET_NAMES, isFastMana, brRule, bracketEstimate, bracketNow, bracketTier, bracketBreaks };
+/** Brackets officiels (Wizards, mise à jour du 14 décembre 2026) : nom (brackets.js › BRACKET_NAMES, le même dans toutes les langues), ce qui est permis (texte),
+ *  Game Changers permis (99 : sans limite ; brackets.js › BRACKET_RULES, comme les autres règles : brRule). */
 const DW_BRACKETS = [
-  [1, dwT('Décontracté'), 'Decks à thème, très décontractés, parties d\'au moins 9 tours : aucun Game Changer, pas de destruction massive de terrains, pas de combo à 2 cartes, pas de tours supplémentaires.', Math.min(99, DWB.brRule(1).gc)],
-  [2, dwT('Préconstruit'), 'Niveau d\'un deck préconstruit, parties d\'au moins 8 tours : aucun Game Changer, pas de destruction massive de terrains, pas de combo à 2 cartes, pas de tours supplémentaires enchaînés.', Math.min(99, DWB.brRule(2).gc)],
-  [3, dwT('Amélioré'), 'Amélioré, parties d\'au moins 6 tours : jusqu\'à 3 Game Changers, pas de destruction massive de terrains, pas de combo à 2 cartes avant le tour 6, pas de tours supplémentaires enchaînés.', Math.min(99, DWB.brRule(3).gc)],
-  [4, dwT('Optimisé'), 'Optimisé : aucune restriction en dehors de la liste des cartes bannies.', Math.min(99, DWB.brRule(4).gc)],
-  [5, dwT('Compétitif'), 'Compétitif (cEDH) : le meilleur deck possible, méta de tournoi.', Math.min(99, DWB.brRule(5).gc)],
-];
+  [1, 'Decks à thème, pour le plaisir ; compte environ 9 tours avant de pouvoir perdre : aucun Game Changer, pas de destruction massive de terrains, pas de combo à 2 cartes, pas plus d\'un tour supplémentaire.'],
+  [2, 'Niveau d\'un deck préconstruit ; environ 8 tours avant de pouvoir perdre : aucun Game Changer, pas de destruction massive de terrains, pas de combo à 2 cartes, pas plus d\'un tour supplémentaire.'],
+  [3, 'Deck amélioré ; environ 7 tours avant de pouvoir perdre : jusqu\'à 3 Game Changers mais pas de mana rapide permanent (Mana Vault, Ancient Tomb…), pas de destruction massive de terrains, pas de combo à 2 cartes, pas plus d\'un tour supplémentaire.'],
+  [4, 'Deck puissant et bien réglé ; environ 5 tours avant de pouvoir perdre : jusqu\'à 6 Game Changers, dont 3 de mana rapide permanent au plus, combos et tours supplémentaires permis, pas de destruction massive de terrains.'],
+  [5, 'Le deck le plus fort possible, compétition (cEDH) comprise : aucune restriction en dehors de la liste des cartes bannies.'],
+].map(([n, t]) => [n, DWB.BRACKET_NAMES[n], t, Math.min(99, DWB.brRule(n).gc)]);
 const DW = { core: null, p: null, err: '', byKey: null, cmd: new Map(), cmdP: new Map(), th: new Map(), thP: new Map(), open: '', shown: 8, setOpen: false };
 const DW_KEY = 'dkw:core', DW_FRESH = 3 * 3600e3;      // copie de l'appareil gardée 3 h sans redemander (au-delà : ETag, 304 si la base n'a pas changé)
 const dwOn = () => true;      // le coach est pour tout le monde (n'est plus une fonctionnalité en test)
@@ -135,9 +133,9 @@ const dwBasicColor = k => DW_BASIC_C[String(k).replace(/^snow covered /, '')] ||
 const DW_SET = 'deckdeal:dw:';
 /** Réglages : thèmes EDHREC (th), bracket, budget (centimes), priorité à la collection ; personnalisation : mécaniques choisies (mech), type de créature (tribe),
  *  cartes fétiches à inclure (pets, noms), cartes à exclure (ban, noms), styles à exclure (avoid : DMX_AVOID), originalité 0-100 (orig : moins de staples,
- *  plus de trouvailles), graine des tirages (seed : « Autre proposition »), style de la version choisie (style, arch). */
+ *  plus de trouvailles), version des règles avec lesquelles le bracket a été choisi (rv : brackets.js › BRACKET_REV ; 0 : avant décembre 2026, à réévaluer, deckrev.js), graine des tirages (seed : « Autre proposition »), style de la version choisie (style, arch). */
 const DW_ORIG0 = 30;
-const dwDefaults = () => ({ th: [], br: 3, bud: 0, own: true, mech: [], tribe: '', pets: [], ban: [], avoid: [], orig: DW_ORIG0 });
+const dwDefaults = () => ({ th: [], br: 3, rv: DWB.BRACKET_REV, bud: 0, own: true, mech: [], tribe: '', pets: [], ban: [], avoid: [], orig: DW_ORIG0 });
 /** Budget « en plus de ma collection » (bx) : seules les cartes à acheter comptent (prof.buy : pas dans la collection, ou réservées par un autre deck monté) ;
  *  sinon (défaut) toute la valeur du deck, cartes possédées comprises. LA règle du budget : coach, génération, échanges, note, analyse. */
 const dwSpent = (prof, set) => set && set.bx ? prof.buy : prof.cents;
@@ -156,7 +154,7 @@ function dwSane(o) {
 }
 function dwSettingsFor(id) {
   if (!id) return dwDefaults();
-  try { const o = JSON.parse(localStorage.getItem(DW_SET + id) || 'null'); if (o && typeof o === 'object') return dwSane(o); } catch (e) { /* stockage refusé */ }
+  try { const o = JSON.parse(localStorage.getItem(DW_SET + id) || 'null'); if (o && typeof o === 'object') return { ...dwSane(o), rv: Number(o.rv) || 0 }; } catch (e) { /* stockage refusé */ }
   return dwDefaults();
 }
 function dwPersist(id) { if (!id || !BD.wiz) return; try { localStorage.setItem(DW_SET + id, JSON.stringify(BD.wiz)); } catch (e) { /* stockage refusé : pour cette session */ } }
@@ -186,7 +184,7 @@ function dwCiOf(keys, base) {
 
 /** Game Changer : la base du coach pour ses cartes (drapeau 1) ; carte hors de la base (ou base absente) : builder.js › isGC (Scryfall, puis EDHREC), le même verdict que l'éditeur et le viewer. */
 const dwGC = (k, x) => (x && DW.byKey && DW.byKey.has(k) ? !!(x.fl & 1) : typeof isGC === 'function' ? isGC(k) : !!(x && x.fl & 1));
-/** Ce que les règles du bracket lisent dans un profil (brackets.js › bracketBreaks) : Game Changers, destruction massive de terrains, tours supplémentaires (noms),
+/** Ce que les règles du bracket lisent dans un profil (brackets.js › bracketBreaks) : Game Changers (dont le mana rapide permanent, reconnu par son nom), destruction massive de terrains, tours supplémentaires (noms),
  *  combos à 2 et à 3 cartes (en texte). */
 const dwBrFacts = prof => ({ gc: prof.gc, mld: prof.mld, xt: prof.xt, c2: prof.combos.filter(c => !dwCombo3(c)).map(dwComboTxt), c3: prof.combos.filter(dwCombo3).map(dwComboTxt) });
 
@@ -267,14 +265,14 @@ function dwBasePx(k) { const r = DW.byKey && DW.byKey.get(k); return r && r[5] >
 /* ── Cibles ───────────────────────────────────────────────────────────────────────────────────────── */
 /** Terrains conseillés (Frank Karsten, régression sur plus de 95 000 decks de tournoi, transposée à 99 cartes) : 31,42 + 3,13 × coût moyen − 0,28 × rampe et pioche de coût ≤ 2. */
 const dwKarsten = (mv, cheap) => 31.42 + 3.13 * mv - 0.28 * cheap;
-/** [min, cible, max] des terrains (recherche § 8.1) : formule bornée à 34-42, écart de l'archétype ; cEDH : formule − 3,5, au plus 32. */
+/** br : niveau de jeu (bracketTier). [min, cible, max] des terrains (recherche § 8.1) : formule bornée à 34-42, écart de l'archétype ; cEDH : formule − 3,5, au plus 32. */
 function dwLandTarget(mv, cheap, br, d = 0) {
   const raw = dwKarsten(mv, cheap);
   if (br === 5) return [27, Math.round(Math.min(raw - 3.5, 32)), 33];
   const t = Math.round(Math.min(Math.max(raw + d, d < -2 ? 31 : 34), 42));
   return [Math.max(br === 4 ? 32 : d < -2 ? 30 : 34, t - 3), t, Math.min(t + 3, 44)];
 }
-/** Modèle de recherche pour ce bracket et ces thèmes (§ 8.3, 8.4, 8.6) : { rôle: [min, cible, max], d: écart de terrains }. */
+/** Modèle de recherche pour ce niveau de jeu (set.br : bracketTier) et ces thèmes (§ 8.3, 8.4, 8.6) : { rôle: [min, cible, max], d: écart de terrains }. */
 function dwModel(set) {
   const m = { ...DW_BASE, ...(DW_BR_ADJ[set.br] || {}) }; let d = 0;
   const cand = set.arch && DW_ARCH[set.arch] ? [set.arch] : [...(set.mech || []).map(t => DW_ARCH_MECH[t]).filter(Boolean), ...(set.th || []), ...(set.tribe ? ['tribal'] : [])];
@@ -284,11 +282,12 @@ function dwModel(set) {
 /** Cibles [min, cible, max] par rôle : le modèle de recherche (poids 2), mêlé aux décks réels quand la base est là : le commandant lui-même (≥ 8 decks, poids 3),
  *  chaque thème choisi (1,5), le bracket (1,5), le nombre de couleurs (0,7), tous les decks récents (1). Terrains : formule de Karsten sur le deck en cours. */
 function dwTargets(prof, cmd, pack, set = BD.wiz || dwDefaults()) {
-  const tg = DW.core && DW.core.tg, model = dwModel(set), w = [[model, 2]];
+  const lv = prof.nonland >= 40 ? DWB.bracketTier(set.br, prof.mv, prof.gc) : set.br;      // bracket 5 : cibles du cEDH si le deck en est un (ou s'il est à construire), sinon celles du 4
+  const tg = DW.core && DW.core.tg, model = dwModel({ ...set, br: lv }), w = [[model, 2]];
   if (tg) {
     if (pack && pack.tg && pack.tg.n >= 8) w.push([pack.tg, 3]);
     for (const t of set.th) if (tg.th && tg.th[t]) w.push([tg.th[t], 1.5]);
-    if (tg.br && tg.br[set.br]) w.push([tg.br[set.br], 1.5]);
+    if (tg.br && tg.br[lv]) w.push([tg.br[lv], 1.5]);
     if (cmd && tg.nc && tg.nc[cmd.ci.length]) w.push([tg.nc[cmd.ci.length], 0.7]);
     w.push([tg.recent && tg.recent.n >= 50 ? tg.recent : tg.all, 1]);
   }
@@ -301,7 +300,7 @@ function dwTargets(prof, cmd, pack, set = BD.wiz || dwDefaults()) {
   for (const k of Object.keys(out)) if (k !== 'mv' && real && Array.isArray(real[k])) { out[k][0] = Math.min(out[k][0], real[k][0]); out[k][2] = Math.max(out[k][2], real[k][2]); }      // ce que font ses vrais decks n'est jamais « trop » ni « trop peu » (Urtet : 20 à 26 rampes)
   const mv = prof.nonland >= 25 ? prof.mv : out.mv[1], cheap = prof.nonland >= 25 ? prof.cheap : out.cheap[1];
   const ramp3 = prof.nonland >= 25 ? Math.max(0, prof.ramp - prof.cheap - 4) : 0;      // rampe au-delà de celle à 2 mana ou moins (Karsten ne compte que celle-là) : Myr à 3 mana, mana rocks à 3… compte pour moitié
-  out.land = dwLandTarget(mv, cheap + ramp3 * 0.5, set.br, model.d);
+  out.land = dwLandTarget(mv, cheap + ramp3 * 0.5, lv, model.d);
   if (real && Array.isArray(real.land)) {      // mêlée aux terrains des vrais decks du commandant (2/3) : ils intègrent déjà sa rampe et sa courbe
     const t = Math.round(out.land[1] / 3 + real.land[1] * 2 / 3);
     out.land = [Math.min(out.land[0], real.land[0], t - 2), t, Math.max(out.land[2], real.land[2], t + 2)];
@@ -403,7 +402,7 @@ function dwSugPool(C, ci, set, wide) {
     if (BASIC_NAMES.has(k)) return;
     const x = dwCard(k); if (!x || !DW.byKey.has(k)) return;
     if ([...String(x.ci)].some(c => !ci.has(c))) return;
-    if (x.fl & 16 || (x.fl & 4 && !R.mld) || (x.fl & 2 && !R.xt)) return;      // interdite en Commander ; bracket (brackets.js : destruction massive de terrains, tours supplémentaires ; leur nombre : dwSuggest)
+    if (x.fl & 16 || (x.fl & 4 && !R.mld) || (x.fl & 1 && !R.fm && DWB.isFastMana(x.name))) return;      // interdite en Commander ; bracket (brackets.js : destruction massive de terrains, mana rapide permanent ; nombres permis : dwSuggest)
     if (dwExcluded(k, x, set)) return;      // cartes et styles exclus par le joueur
     l.push([k, o, x, !!(x.roles & DW_RB.land)]);
   };
@@ -438,12 +437,12 @@ function dwExcluded(k, x, set) {
 function dwSuggest(role, cmd, pack, prof, tgt, n, X = BD) {
   if (!DW.byKey) return [];
   const set = X.wiz || dwDefaults(), ci = new Set([...(cmd ? cmd.ci : '')]), inDeck = k => X.main.has(k) || X.cmdr.some(c => c.key === k) || (X.skip && X.skip.has(k));
-  const R = DWB.brRule(set.br), gcLeft = R.gc - prof.gc.length, xtLeft = R.xt - prof.xt.length;      // règles du bracket (brackets.js) : Game Changers et tours supplémentaires encore permis
+  const R = DWB.brRule(set.br), gcLeft = R.gc - prof.gc.length, fmLeft = R.fm - prof.gc.filter(DWB.isFastMana).length, xtLeft = R.xt - prof.xt.length;      // règles du bracket (brackets.js) : Game Changers, mana rapide permanent et tours supplémentaires encore permis
   const must = role === 'wincon' && !prof.wincon;      // la première condition de victoire passe avant tout (rythme et part des terrains)
   const budLeft = set.bud > 0 ? set.bud - dwSpent(prof, set) - (X.landRes && role !== 'land' && !must ? X.landRes : 0) : Infinity, slots = Math.max(1, 100 - prof.n);      // landRes : part du budget gardée pour les terrains pendant la génération
   const C = X.info || dwInfo(pack, set, cmd), w = dwW();
   const fallback = (C.npack != null ? C.npack : C.size) < 40 || X.wide;      // commandant inconnu de la base (ou génération à court de cartes : X.wide) : les cartes les plus jouées en Commander dans ses couleurs (rang EDHREC)
-  const noCombo = (set.avoid || []).includes('combo'), combo = !!(DW.core && (DW.core.combos || DW.core.combos3)), pairs = dwPairIdx(), wPair = w.pair;      // combo interdit ou à éviter dans ce bracket (brackets.js : 1-2), ou combos évités : jamais la carte qui le complète
+  const noCombo = (set.avoid || []).includes('combo'), combo = !!(DW.core && (DW.core.combos || DW.core.combos3)), pairs = dwPairIdx(), wPair = w.pair;      // combo interdit ou à éviter dans ce bracket (brackets.js : à 2 cartes 1-3, à 3 cartes 1-2), ou combos évités : jamais la carte qui le complète
   const cols = cmd ? [...cmd.ci] : [], short = role === 'land' ? cols.filter(c => (prof.src[c] || 0) < (prof.need[c] || 0)) : [];      // terrains : couleurs sous le repère de Karsten
   const curveHi = (X.pace || X.gen) && prof.nonland >= 20 && prof.mv > tgt.mv[2];
   const plan = C.plan || null, deck = plan ? dmxDeck(X) : null, st = plan ? DMX_STYLE[plan.style] : null, seed = set.seed || 0, tau = w.noise * (0.7 + 0.6 * (Number.isFinite(set.orig) ? set.orig : DW_ORIG0) / 100);
@@ -451,7 +450,7 @@ function dwSuggest(role, cmd, pack, prof, tgt, n, X = BD) {
   const rate = (k, o, x, isLand) => {      // filtres qui dépendent du deck en cours (place, rôle, combos, budget), puis la note
     if (inDeck(k)) return;
     if (role === 'land' ? !isLand : role ? !(x.roles & DW_RB[role]) : isLand) return;
-    if (x.fl & 1 && gcLeft <= 0) return;
+    if (x.fl & 1 && (gcLeft <= 0 || (fmLeft <= 0 && DWB.isFastMana(x.name)))) return;
     if (x.fl & 2 && xtLeft <= 0) return;
     const cw = combo ? dwComboWith(k, inDeck) : null; if (cw && (noCombo || (dwCombo3(cw.c) ? R.c3 === 'avoid' : R.c2 === 'no'))) return;
     const combo2 = cw ? cw.o : null;      // les autres pièces du combo, déjà dans le deck
@@ -466,7 +465,7 @@ function dwSuggest(role, cmd, pack, prof, tgt, n, X = BD) {
     if (m && o.m == null) { o.m = dmxFit(m, plan, null); o.q = dmxQ(m); }      // carte de secours (rang) : sa valeur de base pour le plan
     const v = dwVal(o); let s = v, pair = null;
     const pr = pairs.get(k); if (pr) { let b = 0; for (const e of pr) if (inDeck(e.p)) { b += Math.log2(e.l); if (!pair || e.l > pair.l) pair = e; } s += Math.min(0.4, b * wPair); }      // va avec des cartes déjà dans le deck
-    if (combo2 && R.c2 === 'ok') s += 0.4;      // bracket 4-5 (combos permis sans condition) : la pièce qui complète un combo du deck (2 ou 3 cartes) ; bracket 3 : permise, sans bonus
+    if (combo2 && R.c2 === 'ok') s += 0.4;      // bracket 4-5 (combos permis sans condition) : la pièce qui complète un combo du deck (2 ou 3 cartes) ; bracket 3 : combo à 3 cartes permis, sans bonus
     if (o.eng) for (const cs of o.eng) if (cs.some(p => p !== k && inDeck(p))) { s += w.eng; break; }      // moteur de la fiche IA dont une pièce est déjà là
     if (o.trap && dwTrapOk(k, o, inDeck, set)) s += w.trap;      // piège avec le commandant, mais combo ou moteur avec une carte déjà là : plus de malus
     if (own) s += set.own ? 0.35 : 0.08;
@@ -527,7 +526,7 @@ function dwComboWith(k, inDeck) {
   return null;
 }
 /** Piège de la fiche qui sert quand même dans CE deck : une autre carte du deck forme avec lui un combo connu (2 ou 3 cartes, Commander Spellbook ; pas en
- *  bracket 1-2 ni quand les combos sont évités), ou un moteur de la fiche dont une autre pièce est là (Aminatou : Restoration Angel ne fait pas clignoter le
+ *  bracket 1-3 ni quand les combos sont évités), ou un moteur de la fiche dont une autre pièce est là (Aminatou : Restoration Angel ne fait pas clignoter le
  *  commandant, mais fait un combo infini avec Felidar Guardian). o : infos de la carte (dwInfo : trap, eng) ; inDeck(clé). → { kind: 'combo' | 'eng', with: [noms] } ou null. */
 function dwTrapOk(k, o, inDeck, set = {}) {
   if (!o || !o.trap) return null;
@@ -576,6 +575,7 @@ function dwCoachHtml() {
   else if (DW.err) h += `<div class="status" data-ok="0"><span class="dot"></span><span>${esc(DW.err)}</span></div>`;
   if (DW.core && typeof dwNextHtml === 'function') {      // prochaines étapes (deckux.js) ; deck passé au-dessus de 100 : message « Que retirer ? »
     if (DW.changed && BD.wiz.gen && prof.n > BD.cmdr.length) h += `<div class="dx-regen"><p><b>${T('Réglages modifiés')}</b><span>${T('Ce deck a été construit par le coach : il peut le reconstruire avec les nouveaux réglages (budget, bracket, thèmes). Annulable.')}</span></p><div class="dx-acts"><button class="btn ghost small" type="button" data-act="dw-keep">${T('Garder le deck')}</button><button class="btn small" type="button" data-act="dw-regen">${T('Recréer le deck')}</button></div></div>`;      // deck généré par le coach : le refaire avec les nouveaux réglages
+    if (BD.id && typeof dwRevHtml === 'function') h += dwRevHtml(prof, BD.wiz);      // bracket choisi avant les règles de décembre 2026 : réévaluation proposée (deckrev.js)
     h += dwNextHtml(prof, tgt, cmd, BD.wiz);
     if (prof.n > 100 && (DW.lastN || 0) <= 100 && DW.lastN != null) setTimeout(() => toast(TN(prof.n - 100, '{n} carte de trop', '{n} cartes de trop'), { label: T('Que retirer ?'), fn: () => { const el = BD.el && $('#dwCuts', BD.el); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }), 0);
     DW.lastN = prof.n;
@@ -796,9 +796,9 @@ function dwManaHtml(prof, tgt, cmd) {
 }
 function dwBracketHtml(prof, s = BD.wiz) {
   const b = DW_BRACKETS.find(x => x[0] === s.br) || DW_BRACKETS[2], R = DWB.brRule(b[0]), out = DWB.bracketBreaks(b[0], dwBrFacts(prof)).map(x => [x.lv, x.t]);      // LA table (brackets.js) : même verdict que l'éditeur (dkCheck), la note et le générateur
-  const c2 = prof.combos.filter(c => !dwCombo3(c)), c3 = prof.combos.filter(dwCombo3), has3 = !!(DW.core && DW.core.combos3 && DW.core.combos3.length);
+  const fm = prof.gc.filter(DWB.isFastMana).length, c2 = prof.combos.filter(c => !dwCombo3(c)), c3 = prof.combos.filter(dwCombo3), has3 = !!(DW.core && DW.core.combos3 && DW.core.combos3.length);
   if (!c2.length && R.c2 !== 'ok') out.push(!(DW.core && DW.core.combos && DW.core.combos.length) ? ['info', T('Les combos à 2 cartes ne sont pas vérifiés : à surveiller toi-même.')] : !c3.length ? ['ok', has3 ? T('Aucun combo à 2 ou 3 cartes connu (Commander Spellbook)') : T('Aucun combo à 2 cartes connu (Commander Spellbook)')] : null);
-  return `<div class="sec-title">${T('Bracket {n} · {name}', { n: b[0], name: b[1] })}</div><ul class="bd-issues dw-br">${out.filter(Boolean).map(([lv, t]) => `<li class="${lv === 'info' ? '' : lv}">${esc(t)}</li>`).join('')}<li class="ok">${esc(R.gc > 10 ? TN(prof.gc.length, '{n} Game Changer, sans limite dans ce bracket', '{n} Game Changers, sans limite dans ce bracket') : TN(prof.gc.length, '{n} Game Changer sur {max} permis', '{n} Game Changers sur {max} permis', { max: R.gc }))}</li></ul>`;
+  return `<div class="sec-title">${T('Bracket {n} · {name}', { n: b[0], name: b[1] })}</div><ul class="bd-issues dw-br">${out.filter(Boolean).map(([lv, t]) => `<li class="${lv === 'info' ? '' : lv}">${esc(t)}</li>`).join('')}<li class="ok">${esc(R.gc > 10 ? TN(prof.gc.length, '{n} Game Changer, sans limite dans ce bracket', '{n} Game Changers, sans limite dans ce bracket') : TN(prof.gc.length, '{n} Game Changer sur {max} permis', '{n} Game Changers sur {max} permis', { max: R.gc }))}</li>${R.fm > 0 && R.fm < 99 ? `<li class="ok">${esc(TN(fm, 'dont {n} carte de mana rapide permanent sur {max} permises', 'dont {n} cartes de mana rapide permanent sur {max} permises', { max: R.fm }))}</li>` : ''}</ul>`;
 }
 function dwBudgetHtml(prof, s = BD.wiz) {
   const cur = mkCur(); if (!(s.bud > 0) && !prof.cents) return '';
@@ -870,7 +870,7 @@ function dwPetsInto(X, cmd) {
   const ci = new Set([...cmd.ci]), R = DWB.brRule(set.br), inX = k => X.main.has(k) || X.cmdr.some(c => c.key === k);
   for (const nm of set.pets) {
     const k = ownKey(nm), x = dwCard(k); if (!k || X.main.has(k) || X.cmdr.some(c => c.key === k)) continue;
-    const prof = dwProfile(X), bad = !x || !DW.byKey.has(k) || [...String(x.ci)].some(c => !ci.has(c)) || x.fl & 16 || (x.fl & 1 && prof.gc.length >= R.gc) || (x.fl & 4 && !R.mld) || (x.fl & 2 && prof.xt.length >= R.xt)
+    const prof = dwProfile(X), bad = !x || !DW.byKey.has(k) || [...String(x.ci)].some(c => !ci.has(c)) || x.fl & 16 || (x.fl & 1 && (prof.gc.length >= R.gc || (DWB.isFastMana(x.name) && prof.gc.filter(DWB.isFastMana).length >= R.fm))) || (x.fl & 4 && !R.mld) || (x.fl & 2 && prof.xt.length >= R.xt)
       || (() => { const cw = dwComboWith(k, inX); return !!cw && (dwCombo3(cw.c) ? R.c3 === 'avoid' : R.c2 === 'no'); })();      // règles du bracket (brackets.js) : jamais la pièce qui complète un combo interdit ou à éviter
     if (bad) { got.out.push(nm); continue; }
     X.main.set(k, { key: k, name: x.name, qty: 1 }); got.in.push(x.name);
@@ -937,6 +937,7 @@ function dwBuild(undoTo) { if (typeof dsBuild === 'function') return dsBuild(und
 function dwClick(b) {
   const act = b.dataset.act; if (!/^dw-/.test(act)) return false;
   if (act === 'dw-again') { if (typeof dsAgain === 'function') dsAgain(); return true; }      // « Autre proposition » : nouvelle graine, mêmes réglages
+  if (act === 'dw-rev') { if (dwRevTake(BD.wiz || (BD.wiz = dwSettingsFor(BD.id)), b.dataset.v)) DW.changed = true; haptic('tap'); dwPersist(BD.id); bdPaint(); return true; }      // bracket réévalué (deckrev.js)
   if (typeof dxClick === 'function' && dxClick(b, act)) return true;      // prochaines étapes, échanges, « Pourquoi ? » (deckux.js)
   const s = BD.wiz || (BD.wiz = dwSettingsFor(BD.id));
   if (act === 'dw-g') { DW.open = DW.open === b.dataset.r ? '' : b.dataset.r; DW.shown = 8; haptic('tap'); bdList(); }
@@ -944,7 +945,7 @@ function dwClick(b) {
   else if (act === 'dw-set') { DW.setOpen = !DW.setOpen; haptic('tap'); bdList(); }
   else if (act === 'dw-th') { const v = b.dataset.v, i = s.th.indexOf(v); if (i >= 0) s.th.splice(i, 1); else if (s.th.length < 3) { s.th.push(v); dwPack('t', v); } else { toast(T('3 thèmes au plus')); return true; } haptic('tap'); DW.changed = true; dwPersist(BD.id); bdList(); }
   else if (act === 'dw-bx') { if (b.dataset.v === '1') s.bx = 1; else delete s.bx; haptic('tap'); DW.changed = true; dwPersist(BD.id); bdList(); }      // budget « en plus de ma collection »
-  else if (act === 'dw-br') { s.br = Number(b.dataset.v) || 3; haptic('tap'); DW.changed = true; dwPersist(BD.id); bdList(); }
+  else if (act === 'dw-br') { s.br = Number(b.dataset.v) || 3; s.rv = DWB.BRACKET_REV; haptic('tap'); DW.changed = true; dwPersist(BD.id); bdList(); }
   else if (act === 'dw-fold') { if (b.dataset.v === 'bal') DW.balOpen = DW.balOpen === false; haptic('tap'); bdList(); }      // « Équilibre du deck » replié ou déplié
   else if (act === 'dw-keep') { DW.changed = false; haptic('tap'); bdList(); }
   else if (act === 'dw-regen') { const orig = new Map([...BD.main].map(([k, c]) => [k, { ...c }])); DW.changed = false; BD.main = new Map(); dwBuild(orig); }      // tout refaire, l'ancien deck reste annulable

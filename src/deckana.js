@@ -10,9 +10,9 @@
      la limite de prix globale est respectée à chaque échange (ou l'échange fait baisser le prix).
    « Ouvrir dans l'éditeur avec N échanges » : les échanges cochés appliqués, onglet Coach ; un deck de Mes decks est modifié (à enregistrer). */
 const DA = { api: null, X: null, id: null, name: '', text: '', off: new Set(), brAuto: true, swaps: [] };
-/** Bracket estimé d'un deck d'après son profil (dwProfile) : le plus bas de 2 à 4 dont les règles (brackets.js › BRACKET_RULES, LA table) sont tenues :
- *  4 avec plus de 3 Game Changers ou une destruction massive de terrains ; 3 avec un Game Changer, plus d'un tour supplémentaire ou un combo à 2 ou 3 cartes ; 2 sinon
- *  (1 et 5 ne se devinent pas sur la liste ; les tuteurs ne comptent plus depuis octobre 2025). */
+/** Bracket estimé d'un deck d'après son profil (dwProfile) : le plus bas de 2 à 5 dont les règles (brackets.js › BRACKET_RULES, LA table) sont tenues :
+ *  5 avec plus de 6 Game Changers, plus de 3 cartes de mana rapide permanent ou une destruction massive de terrains ; 4 avec plus de 3 Game Changers, du mana rapide permanent,
+ *  plus d'un tour supplémentaire ou un combo à 2 cartes ; 3 avec un Game Changer ou un combo à 3 cartes ; 2 sinon (le 1 ne se devine pas sur la liste). */
 const dwBracketOf = prof => DWB.bracketEstimate(dwBrFacts(prof));
 /** Deck à analyser d'après son texte : { main, cmdr } ; sans bloc « Commander », la première carte si elle peut être commandant. */
 function daDeckOf(text) {
@@ -160,6 +160,7 @@ function daActions(prof, tgt, cmd, set, swaps, pack) {
   if (dl) out.push({ k: 'land', sg: dl > 0 ? '−' : '+', t: dl > 0 ? TN(dl, 'Retirer {n} terrain', 'Retirer {n} terrains') : TN(-dl, 'Ajouter {n} terrain', 'Ajouter {n} terrains'), s: TN(prof.land, '{n} terrain, {m} conseillés', '{n} terrains, {m} conseillés', { m: tgt.land[1] }), gain: Math.min(1, Math.abs(dl) * 0.12) * 10, issue: dl > 0 ? T('un peu trop de terrains') : T('un peu juste en terrains') });
   const b = DW_BRACKETS.find(x => x[0] === set.br) || DW_BRACKETS[2], bad = new Set(DWB.bracketBreaks(b[0], dwBrFacts(prof)).filter(x => x.lv === 'bad').map(x => x.k)), R = DWB.brRule(b[0]);      // règles du bracket (brackets.js)
   if (bad.has('gc')) out.push({ k: 'gc', sg: '−', t: TN(prof.gc.length - R.gc, 'Retirer {n} Game Changer', 'Retirer {n} Game Changers'), s: T('Bracket {b} : {m} au plus', { b: b[0], m: R.gc }), gain: 5, issue: T('trop fort pour le bracket visé') });
+  if (bad.has('fm')) { const n = prof.gc.filter(DWB.isFastMana).length - R.fm; out.push({ k: 'gc', sg: '−', t: TN(n, 'Retirer {n} carte de mana rapide permanent', 'Retirer {n} cartes de mana rapide permanent'), s: R.fm ? T('Bracket {b} : {m} au plus', { b: b[0], m: R.fm }) : T('Interdit en bracket {b}', { b: b[0] }), gain: 5, issue: T('trop fort pour le bracket visé') }); }
   if (bad.has('mld')) out.push({ k: 'mld', sg: '−', t: T('Retirer la destruction de terrains'), s: T('Interdite en bracket {b}', { b: b[0] }), gain: 5, issue: T('trop fort pour le bracket visé') });
   if (bad.has('xt')) out.push({ k: 'xt', sg: '−', t: TN(prof.xt.length - R.xt, 'Retirer {n} tour supplémentaire', 'Retirer {n} tours supplémentaires'), s: T('Bracket {b} : {m} au plus', { b: b[0], m: R.xt }), gain: 3, issue: T('trop fort pour le bracket visé') });
   if (bad.has('c2')) out.push({ k: 'combo', sg: '−', t: T('Casser le combo à 2 cartes'), s: T('Interdit en bracket {b}', { b: b[0] }), gain: 5, issue: T('trop fort pour le bracket visé') });
@@ -237,6 +238,7 @@ function daPaint() {
   DA.swaps = mode === 'bilan' && DW.core ? dwSwaps(X, cmd, pack, prof, tgt) : [];
   const acts = DA.acts = sc ? daActions(prof, tgt, cmd, set, DA.swaps, pack).slice(0, 3) : [];
   if (sc) h += daHeadHtml(sc, acts, prof, set, est, pack, mode === 'bilan');
+  if (DA.mine && DW.core && typeof dwRevHtml === 'function') h += dwRevHtml(prof, set);      // bracket choisi avant les règles de décembre 2026 : réévaluation proposée (deckrev.js)
   const au = typeof dwAuditParts === 'function' ? dwAuditParts(X) : null;      // ce que fait le deck (fiche du commandant, mécaniques : deckwiz.js › dwAuditParts)
   const plan = au ? `<div class="sec-title">${T('Ce que fait ton deck')}</div>${au.story}` : '';
   if (mode === 'peek') {      // aperçu d'un deck qui n'est pas à moi
@@ -327,6 +329,7 @@ if (typeof ZOOM_LISTS !== 'undefined') ZOOM_LISTS.da = th => {
 };
 function daClick(e) {
   if (e.target.closest('[data-da-report]')) { haptic('tap'); openDeckReport(DA.X, DA.name); return; }
+  const rv = e.target.closest('[data-act="dw-rev"]'); if (rv) { dwRevTake(DA.X.wiz, rv.dataset.v); haptic('tap'); daSetChanged('br'); return; }      // bracket réévalué (deckrev.js)
   if (e.target.closest('[data-da-edit]')) { DA.setOpen = !DA.setOpen; haptic('tap'); daPaint(); return; }
   const f = e.target.closest('[data-da-fold]'); if (f) { if (f.dataset.daFold === 'det') DA.detOpen = !DA.detOpen; else if (f.dataset.daFold === 'plan') DA.planOpen = !DA.planOpen; haptic('tap'); daPaint(); return; }      // « Détail » replié ou déplié
   if (e.target.closest('[data-da-swt]')) { DA.swOpen = !DA.swOpen; haptic('tap'); daPaint(); return; }      // replier / déplier les échanges conseillés
@@ -400,7 +403,7 @@ function daSetFormHtml(cmd, pack, set, o = {}) {
 function daSetFormBind(box, set, change) {
   box.addEventListener('click', e => {
     const b = e.target.closest('[data-ds-br]');
-    if (b) { const v = b.dataset.dsBr; if (v === 'auto') set.ba = 1; else { delete set.ba; set.br = Number(v) || 3; } haptic('tap'); change('br'); return; }
+    if (b) { const v = b.dataset.dsBr; if (v === 'auto') set.ba = 1; else { delete set.ba; set.br = Number(v) || 3; } set.rv = DWB.BRACKET_REV; haptic('tap'); change('br'); return; }
     const x = e.target.closest('[data-ds-bx]');
     if (x) { if (x.dataset.dsBx === '1') set.bx = 1; else delete set.bx; haptic('tap'); change('bud'); return; }      // budget « en plus de ma collection »
     const t = e.target.closest('[data-ds-th]');

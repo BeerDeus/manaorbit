@@ -119,7 +119,7 @@ un(); unsub();
 
 { // Suppression du compte (faux SDK : le vrai Firestore hors ligne ne lit pas le serveur) : liens publics, decks publics, decks, documents annexes, puis le compte
   const T1 = createHash('sha256').update('u1').digest('hex'), T2 = createHash('sha256').update('u2').digest('hex');
-  const log = [], store = new Map([['users/u1/decks/d1', {}], ['users/u1/decks/d2', {}], ['users/u1/meta/trade', { share: 'S1', dsh: { d1: 'S2', d2: '' } }], ['users/u1/meta/collection', { count: 1, updatedAt: 1, parts: [{ h: 'a', n: 1 }, { h: 'b', n: 1 }] }], ['users/u1/meta/collection/parts/0', {}], ['users/u1/meta/collection/parts/1', {}], ['shares/S1', {}], ['shares/S2', {}], ['shares/S3', {}], ['shares/REFUS', {}], ['shares/AUTRE', {}], [`pubdecks/${T1}_0`, { o: T1 }], [`pubdecks/${T1}_4`, { o: T1 }], [`pubdecks/${T2}_0`, { o: T2 }]]);
+  const log = [], store = new Map([['users/u1/decks/d1', {}], ['users/u1/decks/d2', {}], ['users/u1/meta/trade', { share: 'S1', dsh: { d1: 'S2', d2: '' } }], ['users/u1/meta/collection', { count: 1, updatedAt: 1, parts: [{ h: 'a', n: 1 }, { h: 'b', n: 1 }] }], ['users/u1/meta/carts', {}], ['users/u1/meta/staples', {}], ['users/u1/meta/collection/parts/0', {}], ['users/u1/meta/collection/parts/1', {}], ['shares/S1', {}], ['shares/S2', {}], ['shares/S3', {}], ['shares/REFUS', {}], ['shares/AUTRE', {}], [`pubdecks/${T1}_0`, { o: T1 }], [`pubdecks/${T1}_4`, { o: T1 }], [`pubdecks/${T2}_0`, { o: T2 }]]);
   const ref = (...p) => ({ path: p.slice(1).join('/') });
   const user = { email: 'a@b.c', providerData: [{ providerId: 'password' }] };
   let google = { refuse: false };
@@ -142,11 +142,11 @@ un(); unsub();
   assert.equal(c.provider(), 'password');
   await assert.rejects(c.reauth('mauvais'), e => e.code === 'auth/invalid-credential');
   await c.reauth('ok');
-  // lot : sommaire, decks, 11 documents annexes (dont events, événements saisonniers), les 2 morceaux de la collection découpée, classeur ; liens connus de l'appareil seulement (S3), déjà retiré (PARTI : pas de suppression tentée), doublon (S1), refusé (REFUS : compté, on continue)
+  // lot : sommaire, decks, 13 documents annexes (dont events, événements saisonniers ; carts et staples, historiques des paniers et des recherches), les 2 morceaux de la collection découpée, classeur ; liens connus de l'appareil seulement (S3), déjà retiré (PARTI : pas de suppression tentée), doublon (S1), refusé (REFUS : compté, on continue)
   const r = await c.wipe('u1', ['S3', 'S1', 'PARTI', 'REFUS', '']); await c.deleteUser();
   assert.deepEqual(r, { decks: 2, shares: 5, pub: 2, failed: 1 });
   assert.deepEqual([...store.keys()], ['shares/REFUS', 'shares/AUTRE', `pubdecks/${T2}_0`], 'tout le compte effacé (sauf le lien refusé), rien d\'autre');
-  assert.deepEqual(log, ['reauth:mauvais', 'reauth:ok', 'del:shares/S1', 'del:shares/S2', 'del:shares/S3', 'del:shares/REFUS', `del:pubdecks/${T1}_0`, `del:pubdecks/${T1}_4`, 'batch:17', 'deleteUser:a@b.c']);
+  assert.deepEqual(log, ['reauth:mauvais', 'reauth:ok', 'del:shares/S1', 'del:shares/S2', 'del:shares/S3', 'del:shares/REFUS', `del:pubdecks/${T1}_0`, `del:pubdecks/${T1}_4`, 'batch:19', 'deleteUser:a@b.c']);
   user.providerData = [{ providerId: 'google.com' }]; assert.equal(c.provider(), 'google'); await c.reauth(null); assert.equal(log.at(-1), 'popup');
   console.log('✓ suppression du compte : reconnexion, liens publics (compte + appareil, absents ignorés, échecs comptés), decks publics du compte, decks, documents annexes et morceaux de la collection effacés, puis le compte');
 

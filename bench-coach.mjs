@@ -22,7 +22,7 @@ export function coachVm(src = ['brackets.js', 'deckwiz.js', 'deckmech.js'].map(f
     DAY: 864e5, BASIC_NAMES: BASICS, ownKey: normKey, dmOf: () => null, collQty: () => 0, ownFree: () => 0, mkUs: () => false, PXT: null, T: s => s, TN: (n, a) => a,
     BD: { main: new Map(), cmdr: [] }, labOn: () => false, localStorage: null };
   vm.createContext(ctx);
-  vm.runInContext(src + '\nthis.DW = DW; this.dwSuggest = dwSuggest; this.dwProfile = dwProfile; this.dwTargets = dwTargets; this.dwIndex = dwIndex; this.dwInfo = dwInfo;', ctx);
+  vm.runInContext(src + '\nthis.DW = DW; this.dwSuggest = dwSuggest; this.dwProfile = dwProfile; this.dwTargets = dwTargets; this.dwIndex = dwIndex; this.dwInfo = dwInfo; this.brNow = (b, prof) => bracketNow(b, dwBrFacts(prof));', ctx);
   return ctx;
 }
 const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -44,7 +44,8 @@ export function benchCases(ctx, D, held, { max = 1200, hide = 10, seed = 2026 } 
     const X = { main, cmdr: d.cmdNames.map((n, i) => ({ key: ckeys[i], name: n })), wiz: { th: [], br: d.br || 3, bud: 0, own: false } };
     cases.push({ X, cmd, pack, hidden });
   }
-  for (const c of cases) { c.prof = ctx.dwProfile(c.X); c.tgt = ctx.dwTargets(c.prof, c.cmd, c.pack, c.X.wiz); c.X.info = ctx.dwInfo(c.pack, c.X.wiz, c.cmd); }
+  for (const c of cases) { c.prof = ctx.dwProfile(c.X); c.X.wiz.br = ctx.brNow(c.X.wiz.br, c.prof);      // étiquette d'avant décembre 2026 : bracket que la liste permet aujourd'hui (sinon ses Game Changers retirés ne seraient jamais proposés)
+    c.tgt = ctx.dwTargets(c.prof, c.cmd, c.pack, c.X.wiz); c.X.info = ctx.dwInfo(c.pack, c.X.wiz, c.cmd); }
   return cases;
 }
 /** Rappel@10, @20, @40 (en %) avec les poids w. */

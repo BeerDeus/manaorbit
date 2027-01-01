@@ -9,7 +9,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
-import { csbCombo, combos3Of, ROLES, RB, tagRoles, userCatRoles, textRoles, cardRoles, deckProfile, statsOf, edhPage, archDeckIn, corpusNew, aggregate, typeBits, scryCard, topThemes, pricesParse, pairsOf, corpusFiles, corpusLoad, heldOut, bulkUri, bulkParse, mechRow, subTypes, mechRoleBits, ptOf } from '../gen-deckdb.mjs';
+import { csbCombo, combos3Of, ROLES, RB, tagRoles, userCatRoles, textRoles, cardRoles, deckProfile, deckTier, statsOf, edhPage, archDeckIn, corpusNew, aggregate, typeBits, scryCard, topThemes, pricesParse, pairsOf, corpusFiles, corpusLoad, heldOut, bulkUri, bulkParse, mechRow, subTypes, mechRoleBits, ptOf } from '../gen-deckdb.mjs';
 import { taxonomy } from '../tools/card-mech-merge.mjs';
 import { benchCoach, coachVm } from '../bench-coach.mjs';
 import { normKey } from '../gen-edhrec.mjs';
@@ -68,6 +68,12 @@ test('profils de decks, statistiques (quartiles)', () => {
   assert.equal(s.n, 5); assert.deepEqual(s.land, [36, 37, 38]);
 });
 
+test('niveau de jeu des decks du corpus : étiquettes d\'avant décembre 2026 relues avec les règles actuelles', () => {
+  const p = o => ({ gc: 0, fm: 0, mld: 0, mv: 3.1, ...o });
+  assert.deepEqual([[0, {}], [2, {}], [2, { gc: 2 }], [3, { gc: 1, fm: 1 }], [3, { gc: 5 }], [4, { gc: 9 }], [4, { mld: 1 }], [5, { gc: 14, fm: 6, mv: 2.1 }], [5, { gc: 2 }], [4, { gc: 12, mv: 2.3 }]].map(([b, o]) => deckTier(b, p(o))), [0, 2, 3, 4, 4, 4, 4, 5, 4, 5]);
+  const info = new Map([['mana vault', { roles: RB.ramp, cmc: 1, gc: 1, fm: 1 }], ['armageddon', { roles: 0, cmc: 4, gc: 0, mld: 1 }]]), q = deckProfile([['mana vault', 1], ['armageddon', 1]], k => info.get(k));
+  assert.deepEqual([q.gc, q.fm, q.mld], [1, 1, 1]);
+});
 test('pages EDHREC : cartes (inclusion, synergie), thèmes, courbe, brackets ; nouvelles cartes ignorées', () => {
   const j = { land: 36, basic: 12, bracket_counts: { 1: 10, 2: 30, 3: 50, 4: 9, 5: 1 }, panels: { taglinks: [{ slug: 'plus-1-plus-1-counters', value: '+1/+1 Counters', count: 300 }, { slug: 'infect', value: 'Infect', count: 40 }, { slug: 'bad slug!', value: 'x', count: 5 }], mana_curve: { 1: 8, 2: 18, x: 3 } },
     container: { json_dict: { cardlists: [{ tag: 'newcards', cardviews: [{ name: 'New', num_decks: 5, potential_decks: 10 }] }, { tag: 'creatures', cardviews: [{ name: 'Hardened Scales', num_decks: 60, potential_decks: 100, synergy: 0.42 }, { name: 'Sol Ring', num_decks: 95, potential_decks: 100, synergy: -0.03 }, { name: 'Hardened Scales', num_decks: 1, potential_decks: 100 }] }] } } };
@@ -97,8 +103,8 @@ test('decks Archidekt : commandant, peut-être et réserve exclus, méta des car
 test('agrégats : table des cartes, cibles, commandants, thèmes', () => {
   const C = corpusNew(); C.ucats = ['ramp', 'draw'];
   C.names = ['Atraxa, Praetors\' Voice', 'Sol Ring', 'Forest', 'Rhystic Study', 'Bear', 'Hardened Scales'];
-  C.meta = [{}, { dc: 'Ramp', gc: 1 }, {}, { dc: 'Draw' }, {}, {}];
-  for (let i = 0; i < 30; i++) C.decks[i] = { id: i * 20 + 1, cmd: [0], v: 10, u: '2026-10-01', br: i < 15 ? 2 : 4, n: 99, c: [[1, 1, 0], [2, 36 + (i % 3), -1], [3, 1, 1], [4, 61 - (i % 3), -1]] };
+  C.meta = [{}, { dc: 'Ramp', gc: 1 }, {}, { dc: 'Draw', gc: 1 }, {}, {}];      // Rhystic Study : drapeau d'Archidekt que Scryfall ne confirme pas ici
+  for (let i = 0; i < 30; i++) C.decks[i] = { id: i * 20 + 1, cmd: [0], v: 10, u: '2026-10-01', br: i < 15 ? 3 : 4, n: 99, c: [[1, 1, 0], [2, 36 + (i % 3), -1], [3, 1, 1], [4, 61 - (i % 3), -1]] };
   C.decks[99] = { id: 99, skip: 1 };
   C.edh['atraxa-praetors-voice'] = { at: '2026-10-01', n: 5000, land: 36, cards: [['Hardened Scales', 60, 42], ['Sol Ring', 95, -3]], thl: [['infect', 'Infect', 900]], th: { infect: { n: 900, cards: [['Hardened Scales', 30, 10]] } } };
   C.tags['plus-1-plus-1-counters'] = { at: '2026-10-01', n: 9000, cards: [['Hardened Scales', 70, 50]], cmds: [['atraxa-praetors-voice', 2000]] };
@@ -117,12 +123,12 @@ test('agrégats : table des cartes, cibles, commandants, thèmes', () => {
   const row = n => D.cards.find(r => r[0] === n);
   assert.deepEqual(D.roles, ROLES); assert.equal(row('Banned Thing'), undefined, 'bannie en Commander : hors table');
   assert.deepEqual(D.combos, C.combos); assert.deepEqual(D.combos3, [['A', 'B', 'C', 'Win the game', 'R']], 'combos à 3 cartes à part, sans ceux qui contiennent un combo à 2 cartes');
-  assert.ok(row('Sol Ring')[4] & RB.ramp); assert.equal(row('Sol Ring')[5], 150); assert.equal(row('Sol Ring')[6] & 1, 1, 'Game Changer'); assert.equal(row('Sol Ring')[8], 1, 'rang EDHREC');
+  assert.ok(row('Sol Ring')[4] & RB.ramp); assert.equal(row('Sol Ring')[5], 150); assert.equal(row('Sol Ring')[6] & 1, 1, 'Game Changer'); assert.equal(row('Rhystic Study')[6] & 1, 0, 'Scryfall tranche : une carte retirée de la liste n\'est plus Game Changer'); assert.equal(row('Sol Ring')[8], 1, 'rang EDHREC');
   assert.equal(row('Forest')[4], RB.land); assert.equal(row('Forest')[7], 'G'); assert.equal(row('Forest')[3] & 1, 1, 'type : terrain');
   assert.ok(row('Rhystic Study')[4] & RB.draw); assert.ok(row('Cultivate')[4] & RB.ramp, 'Tagger');
   assert.equal(row('Banned Legend')[6] & 16, 16, 'légendaire interdite : gardée (decks qui l\'ont) mais marquée'); assert.equal(row('Sol Ring')[6] & 16, 0);
   assert.equal(row('Counterspell')[4], RB.counter, 'contresort rangé aussi « retrait » : seulement contresort'); assert.equal(row('Counterspell')[9], '{U}{U}', 'coût de mana'); assert.equal(row('Forest')[9], '', 'terrain : sans coût');
-  assert.equal(D.tg.all.n, 30); assert.deepEqual(D.tg.all.land, [36, 37, 38]); assert.equal(D.tg.all.ramp[1], 1); assert.equal(D.tg.br[2].n, 15); assert.equal(D.tg.br[4].n, 15); assert.equal(D.tg.br[3], undefined, 'moins de 15 decks : pas de statistiques');
+  assert.equal(D.tg.all.n, 30); assert.deepEqual(D.tg.all.land, [36, 37, 38]); assert.equal(D.tg.all.ramp[1], 1); assert.equal(D.tg.br[3].n, 15); assert.equal(D.tg.br[4].n, 15); assert.equal(D.tg.br[2], undefined, 'moins de 15 decks : pas de statistiques');
   assert.equal(D.tg.th['plus-1-plus-1-counters'].n, 30, 'thème du commandant'); assert.equal(D.tg.nc[4].n, 30, 'quatre couleurs');
   const A = D.cmd['atraxa-praetors-voice']; assert.equal(A.nd, 30); assert.deepEqual(A.cards[0], ['Hardened Scales', 60, 42]); assert.deepEqual(Object.keys(A.th), ['infect']); assert.equal(A.tg.n, 30);
   assert.ok(A.xc.some(([n]) => n === 'Bear'), 'carte des decks Archidekt absente d\'EDHREC'); assert.ok(!A.xc.some(([n]) => n === 'Sol Ring'), 'déjà dans EDHREC');
@@ -206,7 +212,7 @@ test('appli : formule des terrains (Karsten), symboles de mana, sources conseill
   assert.deepEqual(W.dwLandTarget(3, 10, 3), [35, 38, 41], 'casual : formule, ± 3'); assert.deepEqual(W.dwLandTarget(1.5, 0, 3), [34, 36, 39], 'plancher de 34'); assert.deepEqual(W.dwLandTarget(5, 0, 3), [39, 42, 44], 'plafond de 42');
   assert.deepEqual(W.dwLandTarget(2.3, 14, 5), [27, 31, 33], 'cEDH : formule − 3,5'); assert.equal(W.dwLandTarget(3, 10, 3, 3)[1], 41, 'landfall : + 3');
   assert.deepEqual(W.dwModel({ br: 3, th: ['voltron', 'tokens'] }).protect, [8, 12, 14], 'premier archétype choisi'); assert.equal(W.dwModel({ br: 5, th: [] }).tutor[1], 10, 'cEDH : tuteurs');
-  assert.deepEqual(W.DW_BRACKETS.map(b => b[3]), [0, 0, 3, 99, 99], 'Game Changers permis par bracket');
+  assert.deepEqual(W.DW_BRACKETS.map(b => b[3]), [0, 0, 3, 6, 99], 'Game Changers permis par bracket'); assert.deepEqual(W.DW_BRACKETS.map(b => b[1]), ['Exhibition', 'Battlecruiser', 'Clash', 'High-Power', 'Unlimited'], 'noms officiels');
 });
 
 test('fonctionnalités en test : gardées jusqu\'à ce qu\'on les éteigne, celles de la liste seulement', () => {

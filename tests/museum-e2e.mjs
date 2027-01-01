@@ -7,6 +7,7 @@
 import './setup-env.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { chromium, startWorld, newPage, signInFake, ok } from './e2e-world.mjs';
 import { startFakes } from './amis-fakes.mjs';
 
@@ -107,30 +108,32 @@ world.stop();
 
 /* ── 7) Jour J et lotus d'or (aperçu de l'éditeur, jour choisi) ── */
 const F = await startFakes();
+const EVP = createRequire(import.meta.url)('../src/evpacks.js');      // aperçu d'une fête : l'édition de l'année en cours (jamais une année écrite ici : ces tests cassaient au Nouvel An)
+const ED = EVP.evActive(Date.now(), { force: 'magic' }), DAY = n => EVP.evAdd(ED.from, n - 1), AGE = ED.year - 1993;
 const w2 = await startWorld({ port: 19890, env: { EVENT: '1', EVENT_SECRET: 'e2e', EVENT_GOLD_P: '1', ADMIN_EMAILS: 'uid-e2e-ed@test.dev', FIREBASE_JWKS_URL: F.env.FIREBASE_JWKS_URL } });
 {
   const { p, errs } = await newPage(browser, w2, { path: '?event', ctx: { viewport: { width: 393, height: 852 } } });
-  await p.addInitScript(() => { localStorage.setItem('deckdeal:ev', JSON.stringify({ seen: { 'magic-2026': 1 } })); });
+  await p.addInitScript(id => { localStorage.setItem('deckdeal:ev', JSON.stringify({ seen: { [id]: 1 } })); }, ED.id);
   await p.goto(w2.url + '?event'); await p.waitForTimeout(500);
   await p.evaluate(tok => { window.__idTok = tok; }, F.jwt('uid-e2e-ed')); await signInFake(p);
   await p.evaluate(() => { EV.adm = EV.uid; evPvSet('magic~7', true); });      // veille du jour J
-  await p.waitForFunction(() => EV.st && EV.st.ev.preview && EV.st.ev.day === '2026-08-04' && EV.st.me, null, { timeout: 15000 });
+  await p.waitForFunction(d => EV.st && EV.st.ev.preview && EV.st.ev.day === d && EV.st.me, DAY(7), { timeout: 15000 });
   assert.equal(await p.evaluate(() => document.documentElement.dataset.evphase), undefined); assert.equal(await p.evaluate(() => EV.st.me.spots.length), 5);
   await p.evaluate(() => { EV.adm = EV.uid; openSettings(); }); await p.waitForSelector('[data-evpv="next"]');      // « Passer au jour suivant » : 4 → 5 août
   assert.match(await p.textContent('#setEvPvD'), /Jour 8 · .*🎂 anniversaire de Magic/s);
   assert.match(await p.textContent('[data-evpv="next"]'), /Jour 7 → jour 8/); await p.click('[data-evpv="next"]');
-  await p.waitForFunction(() => EV.st && EV.st.ev.day === '2026-08-05' && EV.pv === 'magic~8' && EV.st.me && EV.st.me.spots.length === 10, null, { timeout: 15000 });
-  await p.evaluate(() => { evLsSet({ seen: { ...evLs().seen, 'magic-2026': 1 } }); while (sheets.length) sheets[sheets.length - 1].close(); evHomePaint(); });
+  await p.waitForFunction(d => EV.st && EV.st.ev.day === d && EV.pv === 'magic~8' && EV.st.me && EV.st.me.spots.length === 10, DAY(8), { timeout: 15000 });
+  await p.evaluate(id => { evLsSet({ seen: { ...evLs().seen, [id]: 1 } }); while (sheets.length) sheets[sheets.length - 1].close(); evHomePaint(); }, ED.id);
   await p.waitForSelector('.mus-bday.on', { timeout: 15000 });
-  assert.match(await p.textContent('.mus-bday'), /5 août 2026.*Joyeux anniversaire, Magic !.*33 ans plus tard.*5 reliques de plus/s);
-  assert.match(await p.textContent('.mus-bday-age'), /^33$/);
+  assert.match(await p.textContent('.mus-bday'), new RegExp(`5 août ${ED.year}.*Joyeux anniversaire, Magic !.*${AGE} ans plus tard.*5 reliques de plus`, 's'));
+  assert.equal(await p.textContent('.mus-bday-age'), String(AGE));
   await p.waitForTimeout(1600); await shot(p, 'jour-j');
   await p.click('.mus-bday [data-mb="go"]'); await p.waitForFunction(() => !document.querySelector('.mus-bday'));
   assert.equal(await p.evaluate(() => document.documentElement.dataset.evphase), 'bday');
-  await home(p); assert.match(await p.textContent('#hmEvent .mus-n-bday'), /Magic a 33 ans aujourd'hui : 5 reliques de plus/);
+  await home(p); assert.match(await p.textContent('#hmEvent .mus-n-bday'), new RegExp(`Magic a ${AGE} ans aujourd'hui : 5 reliques de plus`));
   assert.match(await p.textContent('#hmEvent .hm-ev-h'), /Encore 10 reliques/);
   await p.evaluate(() => { evHomePaint(); }); assert.equal(await p.$$('.mus-bday.on').then(l => l.length), 0, 'une fois par jour');
-  ok('« Passer au jour suivant » jusqu\'au jour J : gâteau en plein écran (une fois, 33 ans), 10 reliques, data-evphase="bday"');
+  ok('« Passer au jour suivant » jusqu\'au jour J : gâteau en plein écran (une fois, âge de Magic), 10 reliques, data-evphase="bday"');
   // lotus d'or (forcé) : en or dans sa cachette, trouvé → plein écran, couleur rare acquise
   const x = await p.evaluate(() => EV.st.me.spots[0]); assert.equal(x.g, 1);
   await p.evaluate(s => { EV_HIDE[s] = () => document.querySelector('#viewHome .hm-hero'); window.scrollTo(0, 0); evScan(); }, x.s);

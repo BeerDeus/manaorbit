@@ -99,7 +99,7 @@ const OLD = Date.UTC(2026, 8, 15); writeFileSync(join(DATA, 'alerts.json'), '{}'
   assert.equal(o.lv.rss, 'bad', 'rss au-dessus de 85 % de 40 Mo');
   assert.deepEqual(o.caches.map(c => c.k), ['ct', 'offers', 'jobs', 'troc', 'ptlive', 'pthist', 'amis', 'files', 'data']);
   const c = Object.fromEntries(o.caches.map(x => [x.k, x]));
-  assert.equal(c.ct.max, 48 * 1048576); assert.equal(c.offers.max, 40 * 1048576); assert.equal(c.jobs.max, 64 * 1048576); assert.equal(c.troc.max, 24 * 1048576); assert.equal(c.amis.max, 24 * 1048576);
+  assert.equal(c.ct.max, 256 * 1048576); assert.equal(c.offers.max, 40 * 1048576); assert.equal(c.jobs.max, 64 * 1048576); assert.equal(c.troc.max, 24 * 1048576); assert.equal(c.amis.max, 24 * 1048576);
   assert.equal(c.ptlive.max, 500 * 8 * 1024); assert.equal(c.ptlive.bound, true); assert.equal(c.files.max, 0);
   // démarrage
   assert.ok(Math.abs(o.boot.start - (Date.now() - o.boot.up * 1000)) < 3000); assert.equal(o.boot.node, process.version); assert.match(o.boot.build, /^[\w-]+$/);

@@ -414,28 +414,35 @@ Exemple : Miirym pour The Ur-Dragon : inclusion 0,787, synergy 0,701, donc base 
   - **Suppression des restrictions sur les tuteurs** ; seuls les tuteurs Game Changers restent encadrés.
   - B2 n'est plus lié aux precons.
   - Retrait de 10 Game Changers (Expropriate, Jin-Gitaxias, Sway of the Stars, Vorinclex, Kinnan, Urza, Winota, Yuriko, Deflecting Swat, Food Chain).
-- [Commander Brackets Beta Update – February 9, 2026](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-february-9-2026) : **dernière mise à jour des brackets trouvée**.
+- [Commander Brackets Beta Update – February 9, 2026](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-february-9-2026) :
   - Aucun changement de bracket.
   - **Farewell** et **Biorhythm** ajoutés aux Game Changers ; Lutri volontairement exclu.
   - Le Panel annonce ne plus toucher aux brackets avant au moins une MagicCon 2026.
 - [Page format Commander](https://magic.wizards.com/en/formats/commander) : contenu des brackets mis à jour le 5 nov. 2025 ; entrée Game Changers le 24 avr. 2026, liste blanche le 9 fév. 2026 (dates internes de la page).
 - [Banned & Restricted du 12 oct. 2026](https://magic.wizards.com/en/news/announcements/banned-and-restricted-october-12-2026) : Yuriko, the Tiger's Shadow et Spider-Man 2099 bannis **comme commandants seulement**. Rien sur les brackets.
 
-Aucune annonce de bracket postérieure à février 2026 n'a été trouvée au 2 nov. 2026. Le système est toujours en « beta ».
+- [Commander Brackets Beta Update – December 14, 2026](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026) (VÉRIFIÉ le 1er janv. 2027) : **règles actuelles**.
+  - Nouveaux noms ; anciens B4 et B5 réunis en B5 « Unlimited » ; nouveau B4 « High-Power », pris sur le haut de l'ancien B3.
+  - Game Changers rangés en catégories ; « Permanent Fast Mana » réservée aux B4 et B5.
+  - B3 : plus aucun combo à 2 cartes (« avant le tour 6 » retiré). Un combo possible par accident n'est pas interdit : Wizards conseille de ne pas gagner avec.
+  - Tours supplémentaires : « Do you intend to take more than one additional turn? » ; une carte par deck suffit en général à respecter l'esprit.
+  - Prochains points : 8 mars, 21 juin, 4 octobre et 13 décembre 2027. Toujours en « beta ».
+- [Commander Banned & Restricted – December 14, 2026](https://magic.wizards.com/en/news/announcements/commander-banned-and-restricted-december-14-2026) : **Griselbrand** et **Sylvan Primordial** débannis (et Game Changers) ; aucun bannissement.
 
 ### 4.2 Critères par bracket (état actuel)
 
-| | B1 Exhibition | B2 Core | B3 Upgraded | B4 Optimized | B5 cEDH |
+| | B1 Exhibition | B2 Battlecruiser | B3 Clash | B4 High-Power | B5 Unlimited |
 |---|---|---|---|---|---|
-| Intention (WotC) | Thème avant puissance ; victoires thématiques ou sous-optimales ; souplesse sur la légalité | Decks non optimisés ; victoires incrémentales, visibles et interactives | Synergie forte, cartes de qualité, perturbation efficace ; victoire possible en un gros tour | Létal, constant, rapide ; victoires efficaces et instantanées | Méta cEDH ; victoire avant tout |
-| Tours minimum attendus avant de gagner ou perdre [O] | **9** | **8** | **6** | **4** | n'importe quel tour |
-| Game Changers [O] | **0** (exception thématique possible) | **0** | **≤ 3** | illimité | illimité |
-| Destruction massive de terrains [O] | non | non | non | oui | oui |
-| Tours supplémentaires | **non** | pas d'enchaînement (« low quantities ») | pas d'enchaînement | oui | oui |
-| Combos infinis à 2 cartes | **non** | **non** | **pas avant le tour 6 environ** | oui | oui |
-| Tuteurs | sans limite depuis oct. 2025 (« sparse » avant) | idem | idem | « tutors » attendus | idem |
+| Intention (WotC) | Thème avant puissance ; victoires thématiques ou sous-optimales ; souplesse sur la légalité | Decks non optimisés ; victoires incrémentales, visibles et interactives | Synergie forte, cartes de qualité, perturbation efficace ; victoire possible en un gros tour | Explosif, puissant, bien réglé | Le deck le plus fort possible, cEDH compris ; victoire avant tout |
+| Tours minimum attendus avant de gagner ou perdre [O] | **9** | **8** | **7** | **5** | n'importe quel tour |
+| Game Changers [O] | **0** (exception thématique possible) | **0** | **≤ 3** | **≤ 6** | illimité |
+| dont mana rapide permanent [O] | 0 | 0 | **0** | **≤ 3** | illimité |
+| Destruction massive de terrains [O] | non | non | non | **non** | oui |
+| Tours supplémentaires [O] | pas l'intention d'en prendre plusieurs (une carte au plus, en pratique) | idem | idem | oui | oui |
+| Combos à 2 cartes [O] | **non** | **non** | **non** | oui | oui |
+| Tuteurs | sans limite depuis oct. 2025 (« sparse » avant) | idem | idem | idem | idem |
 
-**Sources du tableau :**
+**Source du tableau** : annonce du 14 décembre 2026 et page du format, VÉRIFIÉES le 1er janv. 2027. Les notes ci-dessous datent des versions d'avant.
 
 - Intention et nombre de tours : page format et annonce d'octobre 2025, VÉRIFIÉ.
 - Game Changers : page format, VÉRIFIÉ.
@@ -443,15 +450,18 @@ Aucune annonce de bracket postérieure à février 2026 n'a été trouvée au 2 
 
 **Définition de la destruction massive de terrains** : cartes qui détruisent, exilent ou renvoient régulièrement d'autres terrains, les gardent engagés ou changent le mana produit par **4 terrains ou plus**. C'est la description du tag Tagger `mass-land-denial` ; Wizards n'a pas publié de liste exhaustive.
 
-### 4.3 Liste des Game Changers (53 cartes, page officielle, VÉRIFIÉE le 2 nov. 2026)
+### 4.3 Liste des Game Changers (59 cartes, annonce du 14 déc. 2026, VÉRIFIÉE le 1er janv. 2027, identique à Scryfall `is:gamechanger`)
+
+Depuis la liste de 53 : **+** Griselbrand, Sylvan Primordial, Entomb, Demonic Consultation, Tainted Pact, Displacer Kitten, Mana Drain, Mox Opal, Mox Amber, Gemstone Caverns ; **−** Biorhythm, Coalition Victory, Consecrated Sphinx, Panoptic Mirror.
+**Mana rapide permanent** (12) : Ancient Tomb, Chrome Mox, Gaea's Cradle, Gemstone Caverns, Grim Monolith, Lion's Eye Diamond, Mana Vault, Mishra's Workshop, Mox Amber, Mox Diamond, Mox Opal, Serra's Sanctum. Sol Ring n'en est pas.
 
 - **Blanc** : Drannith Magistrate, Enlightened Tutor, Farewell, Humility, Serra's Sanctum, Smothering Tithe, Teferi's Protection.
-- **Bleu** : Consecrated Sphinx, Cyclonic Rift, Force of Will, Fierce Guardianship, Gifts Ungiven, Intuition, Mystical Tutor, Narset, Parter of Veils, Rhystic Study, Thassa's Oracle.
-- **Noir** : Ad Nauseam, Bolas's Citadel, Braids, Cabal Minion, Demonic Tutor, Imperial Seal, Necropotence, Opposition Agent, Orcish Bowmasters, Tergrid, God of Fright, Vampiric Tutor.
+- **Bleu** : Cyclonic Rift, Displacer Kitten, Fierce Guardianship, Force of Will, Gifts Ungiven, Intuition, Mana Drain, Mystical Tutor, Narset, Parter of Veils, Rhystic Study, Thassa's Oracle.
+- **Noir** : Ad Nauseam, Bolas's Citadel, Braids, Cabal Minion, Demonic Consultation, Demonic Tutor, Entomb, Griselbrand, Imperial Seal, Necropotence, Opposition Agent, Orcish Bowmasters, Tainted Pact, Tergrid, God of Fright, Vampiric Tutor.
 - **Rouge** : Gamble, Jeska's Will, Underworld Breach.
-- **Vert** : Biorhythm, Crop Rotation, Gaea's Cradle, Natural Order, Seedborn Muse, Survival of the Fittest, Worldly Tutor.
-- **Multicolore** : Aura Shards, Coalition Victory, Grand Arbiter Augustin IV, Notion Thief.
-- **Incolore** : Ancient Tomb, Chrome Mox, Field of the Dead, Glacial Chasm, Grim Monolith, Lion's Eye Diamond, Mana Vault, Mishra's Workshop, Mox Diamond, Panoptic Mirror, The One Ring, The Tabernacle at Pendrell Vale.
+- **Vert** : Crop Rotation, Gaea's Cradle, Natural Order, Seedborn Muse, Survival of the Fittest, Sylvan Primordial, Worldly Tutor.
+- **Multicolore** : Aura Shards, Grand Arbiter Augustin IV, Notion Thief.
+- **Incolore** : Ancient Tomb, Chrome Mox, Field of the Dead, Gemstone Caverns, Glacial Chasm, Grim Monolith, Lion's Eye Diamond, Mana Vault, Mishra's Workshop, Mox Amber, Mox Diamond, Mox Opal, The One Ring, The Tabernacle at Pendrell Vale.
 
 ### 4.4 Outil pour détecter automatiquement les combos
 
@@ -710,7 +720,7 @@ Les tags Scryfall de chaque catégorie sont dans `tagger-tags.json`.
 
 Les écarts sont exprimés par rapport à la colonne « cible » ci-dessus.
 
-| Catégorie | **B1 Exhibition** | **B4 Optimized** | **B5 cEDH** |
+| Catégorie | **B1 Exhibition** | **B4 High-Power** (mesuré sur l'ancien B4) | **cEDH** (ancien B5 ; les autres decks B5 suivent le B4) |
 |---|---|---|---|
 | Terrains | +0 à +1 (médiane 36–36,5) [D] | −1 (médiane 34,5) ; min 32 [D] | **28–32, cible 30** ; formule − 3,5 [D] ; MTGGoldfish « ~30 » [E] |
 | Rampe | idem | +1 à +2, dont MV ≤ 2 ≥ 9 [D] | **15–20, dont MV ≤ 2 ≥ 12** (médiane 13) [D] ; MTGGoldfish 16–20 [E] |
@@ -721,7 +731,7 @@ Les écarts sont exprimés par rapport à la colonne « cible » ci-dessus.
 | Tuteurs | 0–1 [D] | **3–5** (médiane 4) [D] | **7–12** (médiane 10) [D] |
 | Protection | 3 | 4 | 3 |
 | MV moyen | ≈ 3,0 | **≈ 2,85** (2,6–3,1) [D] | **≈ 2,3** (2,1–2,5) [D] |
-| Game Changers | 0 (exception thématique) [O] | illimité ; médiane observée 6–7 [D] | illimité ; médiane 15 [D] |
+| Game Changers | 0 (exception thématique) [O] | 6 au plus [O] | illimité ; médiane 15 [D] |
 | Combos, destruction de terrains, tours supplémentaires | **aucun** [O] | autorisés [O] | autorisés [O] |
 | Tours avant de gagner ou perdre | ≥ 9 [O] | ≥ 4 [O] | n'importe lequel [O] |
 

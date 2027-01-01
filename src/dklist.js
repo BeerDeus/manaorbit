@@ -42,6 +42,8 @@ function openDecks() {
     if (act === 'new') return openDeckNew();
     if (act === 'price') return dkTabGo('price');      // Mes decks vide : « Prix d'une liste », où coller une liste puis l'enregistrer
     if (act === 'sync') return openAccount();
+    if (act === 'brrev') return openBracketReview();
+    if (act === 'brrev-x') { dwRevDone(); haptic('tap'); dksPaint(); return; }
     if (act === 'import') { b.disabled = true; importLocal(); return; }
     if (act === 'eq') { DKS.eq = !DKS.eq; haptic('tap'); dksPaint(); return; }
     if (act === 'reset') { DKS.fmt = ''; DKS.colors.clear(); DKS.eq = false; $('#dksSeg', wrap).setValue(''); dksPaint(); return; }
@@ -71,6 +73,7 @@ function dksPaint() {
   if (loading) html = '<div class="deck skel"><span class="sk art"></span><span class="sk name"></span><span class="sk meta"></span></div><div class="deck skel"><span class="sk art"></span><span class="sk name"></span><span class="sk meta"></span></div>';
   else {
     if (imp.length) html += `<div class="import-row"><span>${TN(imp.length, '{n} deck sur cet appareil', '{n} decks sur cet appareil')}</span><button class="btn" type="button" data-act="import">${T('Importer')}</button></div>`;
+    if (typeof dwRevBanner === 'function') html += dwRevBanner(all);      // règles des brackets changées : réévaluation par le coach proposée (deckrev.js)
     html += shown.map(deckCard).join('');
     if (!all.length) html += `<div class="deck-empty dks-empty"><b>${T('Aucun deck pour le moment')}</b><div class="dks-empty-b"><button class="btn" type="button" data-act="new"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>${T('Créer un deck')}</button><button class="btn ghost" type="button" data-act="price"><svg class="i" aria-hidden="true"><use href="#i-cart"/></svg>${T('Prix d\'une liste')}</button></div><span>${T('Une liste toute prête ? Colle-la dans l\'onglet « Prix d\'une liste », puis touche « Enregistrer ».')}</span></div>`;      // le « + » et l'onglet où coller une liste, nommés
     else if (!shown.length) html += '<div class="deck-empty">' + T('Aucun deck ne correspond à ces filtres.') + '</div>';

@@ -79,7 +79,7 @@ await p.waitForSelector('#dwzGo'); await shot(p, 'assistant-2');
 assert.equal(await p.$eval('#dwzName', i => i.value), 'Edgar Markov');
 await p.click('[data-br="2"]'); await p.click('[data-bud="5000"]');
 assert.equal(await p.$eval('#dwzAuto', i => i.checked), true, '« Générer les 100 cartes tout de suite » : allumé par défaut'); await p.click('label[for="dwzAuto"]');      // ici : le coach seul (génération testée plus bas)
-assert.match(await txt(p, '.sheet-wrap:last-child .sheet-body'), /2 · Préconstruit/);
+assert.match(await txt(p, '.sheet-wrap:last-child .sheet-body'), /2 · Battlecruiser/);
 await p.click('#dwzGo'); await p.waitForSelector('.bd.on'); await p.waitForSelector('.dw-gauges .dw-g', { timeout: 15000 });
 assert.deepEqual(await p.evaluate(() => [BD.tab, BD.cmdr.map(c => c.key), BD.wiz.br, BD.wiz.bud]), ['coach', ['edgar markov'], 2, 5000]);
 await p.waitForFunction(() => DW.core && DW.cmd.has('edgar-markov'));
@@ -114,7 +114,7 @@ await p.click('[data-act="dw-set"]'); await p.waitForSelector('#dwBud'); await p
 await p.waitForFunction(() => BD.wiz.bud === 20000);
 await p.click('#bdSave'); await p.waitForFunction(() => !document.querySelector('.bd'));
 const id = await p.evaluate(() => allDecks().find(d => d.name === 'Edgar Markov').id);
-assert.deepEqual(await p.evaluate(id => JSON.parse(localStorage.getItem('deckdeal:dw:' + id)), id), { th: [], br: 2, bud: 20000, own: true, mech: [], tribe: '', pets: [], ban: [], avoid: [], orig: 30 });
+assert.deepEqual(await p.evaluate(id => JSON.parse(localStorage.getItem('deckdeal:dw:' + id)), id), { th: [], br: 2, rv: 1, bud: 20000, own: true, mech: [], tribe: '', pets: [], ban: [], avoid: [], orig: 30 });
 await p.evaluate(id => openBuilder({ id }), id); await p.waitForSelector('.bd.on'); await p.click('#bdSeg .seg-opt[data-v="coach"]'); await p.waitForSelector('.dw-gauges');
 assert.match(await txt(p, '.dw-set-h'), /bracket 2/); assert.equal(await p.evaluate(() => BD.wiz.bud), 20000);
 await p.evaluate(() => bdClose(true));
@@ -241,7 +241,7 @@ const EDGAR = n => 'Commander\n1 Edgar Markov\n\nDeck\n1 Weak One\n1 Phyrexian A
 await p.evaluate(t => putDeck('dk-half', deckDoc({ name: 'Edgar à compléter', text: t, opts: { ...S.opts } })), EDGAR(30));
 await p.evaluate(() => openDeckViewer({ id: 'dk-half' })); await p.waitForSelector('.dv.on .dv-ana');
 await p.click('.dv-ana'); await p.waitForSelector('.cb-build', { timeout: 15000 });
-assert.match(await txt(p, '.cb-build'), /^35 \/100 cartes Il manque 65 cartes Bracket 2 · Préconstruit · estimé/);
+assert.match(await txt(p, '.cb-build'), /^35 \/100 cartes Il manque 65 cartes Bracket 2 · Battlecruiser · estimé/);
 assert.equal(await txt(p, '#daGo'), 'Compléter le deck'); assert.equal(await p.$('.da-sw'), null, 'pas d\'échanges sur un deck incomplet');
 assert.equal(await p.$eval('[data-ds-br="auto"]', b => b.getAttribute('aria-pressed')), 'true', 'bracket automatique (estimé)'); assert.match(await txt(p, '[data-ds-br="auto"]'), /Auto · 2/);
 await shot(p, 'coach-completer');
@@ -257,7 +257,7 @@ ok('coach d\'un deck incomplet : « Compléter le deck », réglages courts pré
 await p.evaluate(t => putDeck('dk-ana', deckDoc({ name: 'Edgar à analyser', text: t, opts: { ...S.opts } })), EDGAR(95));
 await p.evaluate(() => openDeckViewer({ id: 'dk-ana' })); await p.waitForSelector('.dv.on .dv-ana');
 await p.click('.dv-ana'); await p.waitForSelector('.cb-head .cb-n', { timeout: 15000 });
-assert.match(await txt(p, '.cb-head'), /^\d+ \/100 .+ Bracket 2 · Préconstruit · estimé [\d\s,]+ €$/, 'note, phrase, bracket estimé, valeur');
+assert.match(await txt(p, '.cb-head'), /^\d+ \/100 .+ Bracket 2 · Battlecruiser · estimé [\d\s,]+ €$/, 'note, phrase, bracket estimé, valeur');
 assert.equal(await p.$('[data-ds-br]'), null, 'aucune question : réglages repliés'); assert.equal(await p.$('.da-sws'), null, 'échanges repliés');
 const acts = await p.$$eval('.cb-act', a => a.map(x => x.querySelector('b').textContent));
 assert.ok(acts.length >= 1 && acts.length <= 3, '1 à 3 actions prioritaires : ' + acts.join(' | ')); assert.ok(acts.includes('Échanger Weak One → Arcane Signet'), 'la rampe manque : l\'échange conseillé la comble, à la place de « Ajouter de la rampe » : ' + acts.join(' | '));
@@ -317,14 +317,14 @@ assert.deepEqual(added, [true, 'edh', false], 'ajouté à Mes decks, venu d\'À 
 await closeSheets(p);
 ok('coach d\'un deck À monter : aperçu (note, points forts et faibles), « Ajouter à mes decks » → bilan, deck marqué « venu d\'À monter »');
 
-/* ── 6 ter) Règles des suggestions : identité d'un duo de commandants, combo à 2 cartes refusé en bracket 1-2, carte interdite jamais proposée ── */
+/* ── 6 ter) Règles des suggestions : identité d'un duo de commandants, combo à 2 cartes refusé en bracket 1-3, carte interdite jamais proposée ── */
 assert.equal(await p.evaluate(() => dwCiOf(['edgar markov', 'llanowar elves'], 'WBR')), 'WBRG', 'duo : réunion des identités (EDHREC ne donne que celle du premier)');
 const rules = await p.evaluate(() => {
   const core = DW.core, cmd = dwCmdOf({ cmdr: [{ key: 'edgar markov', name: 'Edgar Markov' }], main: new Map() }), pack = DW.cmd.get('edgar-markov');
   const X = br => ({ main: new Map([['swords to plowshares', { key: 'swords to plowshares', name: 'Swords to Plowshares', qty: 1 }]]), cmdr: [{ key: 'edgar markov', name: 'Edgar Markov' }], wiz: { th: [], br, bud: 0, own: false } });
   const sug = (br, role) => { const x = X(br), prof = dwProfile(x), tgt = dwTargets(prof, cmd, pack, x.wiz); return dwSuggest(role, cmd, pack, prof, tgt, 20, x).map(s => s.k); };
   core.combos.push(['Swords to Plowshares', 'Wrath of God', 'Test combo', 'S']); DW.comboIdx = null;
-  const out = { br2: sug(2, 'wipe'), br3: sug(3, 'wipe') };
+  const out = { br3: sug(3, 'wipe'), br4: sug(4, 'wipe') };
   core.combos.pop(); DW.comboIdx = null;
   // combo à 3 cartes (core.combos3) : Swords + Edgar (le commandant) + Wrath ; un autre dont une seule pièce est là ne compte pas
   core.combos3 = [['Swords to Plowshares', 'Phyrexian Arena', 'Wrath of God', 'Other combo', 'S']]; DW.combo3Idx = null;
@@ -338,7 +338,7 @@ const rules = await p.evaluate(() => {
   const r = DW.byKey.get('phyrexian arena'), fl = r[6]; r[6] = fl | 16; out.ban = sug(3, 'draw'); r[6] = fl;
   return out;
 });
-assert.ok(!rules.br2.includes('wrath of god') && rules.br3.includes('wrath of god'), 'combo à 2 cartes : refusé en bracket 2, permis en bracket 3 ' + JSON.stringify(rules));
+assert.ok(!rules.br3.includes('wrath of god') && rules.br4.includes('wrath of god'), 'combo à 2 cartes : refusé en bracket 3, permis en bracket 4 ' + JSON.stringify(rules));
 assert.ok(!rules.ban.includes('phyrexian arena'), 'carte interdite en Commander : jamais proposée');
 { const c = rules.c3, j = JSON.stringify(c);
   assert.ok(!c.br2.includes('wrath of god') && c.br3.includes('wrath of god'), 'combo à 3 cartes : la pièce qui le complète refusée en bracket 2, permise en bracket 3 ' + j);
@@ -347,7 +347,7 @@ assert.ok(!rules.ban.includes('phyrexian arena'), 'carte interdite en Commander 
   assert.deepEqual([...(c.br4 || [])].sort(), ['Edgar Markov', 'Swords to Plowshares'], 'bracket 4 : les deux autres pièces ' + j); assert.match(c.why, /^combo avec (Swords to Plowshares et Edgar Markov|Edgar Markov et Swords to Plowshares)$/);
   assert.deepEqual(c.prof, ['Swords to Plowshares|Edgar Markov|Wrath of God|Test combo 3|S'], 'combo à 3 cartes complet compté une fois dans le profil ' + j); assert.equal(c.est, 3, 'bracket estimé : 3');
   assert.match(c.html, /Combo à 3 cartes à éviter en bracket 2 : Swords to Plowshares \+ Edgar Markov \+ Wrath of God \(Test combo 3\)/); assert.match(c.html3, /Combo à 3 cartes, permis en bracket 3/); }
-ok('règles des suggestions : duo de commandants, combo à 2 cartes (bracket 1-2), combo à 3 cartes (brackets 1-2, 3, 4), carte interdite');
+ok('règles des suggestions : duo de commandants, combo à 2 cartes (bracket 1-3), combo à 3 cartes (brackets 1-2, 3, 4), carte interdite');
 
 /* ── 6 bis) Confort du Coach : prochaines étapes, « À retirer » au-dessus de 100 cartes, échanges dans le Coach (« Pourquoi ? », Échanger, Annuler) ── */
 await p.evaluate(() => openBuilder({ name: 'Trop plein', fmt: 'commander', text: 'Commander\n1 Edgar Markov\n\nDeck\n1 Weak One\n1 Phyrexian Arena\n1 Swords to Plowshares\n30 Plains\n34 Swamp\n34 Mountain', wiz: { th: [], br: 2, bud: 0, own: true }, tab: 'coach' }));

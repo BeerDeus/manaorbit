@@ -30,7 +30,7 @@
   /** Élément : h('div', { class: 'x', title: '…' }, enfant | texte, …). Les textes passent par createTextNode (jamais innerHTML). */
   function h(tag, at, ...kids) {
     const e = document.createElement(tag);
-    for (const [k, v] of Object.entries(at || {})) if (v != null && v !== false) e.setAttribute(k, v === true ? '' : String(v));
+    for (const [k, v] of Object.entries(at || {})) if (typeof v === 'function') e.addEventListener(k.slice(2), v); else if (v != null && v !== false) e.setAttribute(k, v === true ? '' : String(v));      // onclick: fonction → écouteur (un attribut onclick est bloqué par la CSP)
     for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(typeof k === 'object' ? k : document.createTextNode(String(k)));
     return e;
   }

@@ -16,7 +16,7 @@ const world = await startWorld({ port: 18990 });
 const browser = await chromium.launch({ executablePath: (process.env.CHROMIUM || '/opt/pw-browsers/chromium'), args: ['--no-sandbox'] });
 const DAY = 86400000, PLAY = 'https://play.google.com/store/apps/details?id=app.manaorbit';
 /** Boutons de Réglages › Aide et avis (navigateur, appli Android) ; sur iPhone et iPad, sans Google Play. */
-const HELP_BTNS = ['Signaler un bug ou une idée', 'Comment ça marche', 'Visite guidée', 'Laisser un avis sur Google Play', 'Rejoindre le Discord'];
+const HELP_BTNS = ['Signaler un bug ou une idée', 'Comment ça marche', 'Visite guidée', 'Quoi de neuf', 'Laisser un avis sur Google Play', 'Rejoindre le Discord'];
 const errsAll = [];
 const iso = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const set = (code, name, days, type, o = {}) => ({ object: 'set', code, name, released_at: iso(days), set_type: type, digital: false, card_count: 100,
@@ -381,7 +381,7 @@ ok('extensions : cachées en erreur (500, 404) et hors ligne, lues seulement qua
   assert.equal(await txt(p, '#btnHelp'), '? How does it work?');
   await openMe(p, 'aide'); await p.waitForSelector('#helpBox .btn');
   assert.equal(await txt(p, '.sheet-wrap.open:last-child .sheet-head h2'), 'Help and feedback');
-  assert.deepEqual(await p.$$eval('#helpBox .btn', b => b.map(x => x.textContent)), ['Report a bug or idea', 'How it works', 'Guided tour', 'Leave a review on Google Play', 'Join the Discord']);
+  assert.deepEqual(await p.$$eval('#helpBox .btn', b => b.map(x => x.textContent)), ['Report a bug or idea', 'How it works', 'Guided tour', "What's new", 'Leave a review on Google Play', 'Join the Discord']);
   assert.match(await txt(p, '#helpBox .hint'), /Thoughts on the app\? Leave a review on Google Play, it helps other players find it\./);
   assert.equal(await txt(p, '.me-sheet [data-me="signaler"] .me-t'), 'Report a bug or idea', 'menu Compte : la ligne, en anglais');
   const body = decodeURIComponent(/body=(.*)$/.exec(await p.$eval('#helpBox a[data-help="report"]', a => a.getAttribute('href')))[1]);

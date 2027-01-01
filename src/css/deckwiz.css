@@ -259,3 +259,26 @@
 .ds-more>summary::after{content:" ▾"}
 .ds-more[open]>summary::after{content:" ▴"}
 .ds-more .ds-sim{margin-top:8px}
+/* Réévaluation des decks d'avant les brackets de décembre 2026 (deckrev.js) */
+.rv-row>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rv-row small{font-weight:400;color:var(--ink-2)}
+.rv-note{border-color:var(--accent);background:var(--accent-soft)}
+.rv-note .dx-acts{flex-wrap:wrap}
+.rv-rules{margin:0 0 6px;padding-left:18px;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.rv-rules li{margin:3px 0}
+.rv-rules b{color:var(--ink)}
+.rv-ds{display:flex;flex-direction:column;gap:8px}
+.rv-d{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.rv-l{flex:1;min-width:0;display:flex;align-items:flex-start;gap:10px}
+.rv-l input{margin:3px 0 0;flex:none}
+.rv-l>span{min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.rv-l small{color:var(--ink-2);font-size:12.5px;line-height:1.4}
+.rv-b{font-size:13.5px}
+.rv-d .btn{flex:none}
+/* « Quoi de neuf » (news.js) */
+.nw-lead{margin:0 0 4px;font-size:15px;line-height:1.5}
+.nw-br{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px}
+.nw-br li{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.nw-br li>span:last-child{min-width:0;display:flex;flex-direction:column;gap:1px}
+.nw-br small{font-size:13px;line-height:1.4;color:var(--ink-2)}
+.nw-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:700}

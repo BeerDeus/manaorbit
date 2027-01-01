@@ -153,7 +153,7 @@ const DECK4 = '1 Sol Ring\n1 Swords to Plowshares\n1 Ranger\'s Hawk\n1 Phantom C
   await p.click('#dkDup'); await sheetGone(p); await p.waitForTimeout(200);
   assert.equal(await p.$$eval('.deck-name', n => n.map(x => x.textContent).sort().join('|')), 'Renommé|Renommé (copie)'); ok('dupliquer');
   await p.click('.deck:first-child .deck-more'); await sheetOpen(p);
-  assert.deepEqual(await p.$$eval('.sheet-wrap.open .mo-act b', n => n.map(x => x.textContent)), ['Où trouver mes cartes', 'Dupliquer ce deck', 'Ajouter ses cartes à ma collection', 'Supprimer ce deck'], 'actions du deck en liste');
+  assert.deepEqual(await p.$$eval('.sheet-wrap.open .mo-act b', n => n.map(x => x.textContent)), ['Où trouver mes cartes', 'Partager ce deck', 'Dupliquer ce deck', 'Ajouter ses cartes à ma collection', 'Supprimer ce deck'], 'actions du deck en liste');
   assert.equal(await p.$eval('#dkDel', b => b.classList.contains('danger')), true, 'Supprimer en rouge'); assert.deepEqual(await p.$$eval('.sheet-wrap.open .sheet-foot .btn', n => n.map(x => x.textContent)), ['Ouvrir'], 'pied : Ouvrir seul');
   await p.click('#dkDel'); await sheetGone(p); await p.waitForTimeout(200);
   assert.equal(await p.$$eval('.deck', n => n.length), 1); ok('supprimer en un appui (annulable)');
