@@ -6,6 +6,7 @@
 import './setup-env.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { chromium, startWorld, newPage, signInFake, ok } from './e2e-world.mjs';
 import { startFakes } from './amis-fakes.mjs';
 
@@ -79,22 +80,24 @@ world.stop();
 
 /* ── 5) Cloches de Pâques et œuf d'or (aperçu de l'éditeur, jour choisi) ── */
 const F = await startFakes();
+const EVP = createRequire(import.meta.url)('../src/evpacks.js');      // aperçu d'une fête : l'édition de l'année en cours (jamais une année écrite ici : ces tests cassaient au Nouvel An)
+const ED = EVP.evActive(Date.now(), { force: 'paques' }), DAY = n => EVP.evAdd(ED.from, n - 1);
 const w2 = await startWorld({ port: 19888, env: { EVENT: '1', EVENT_SECRET: 'e2e', EVENT_GOLD_P: '1', ADMIN_EMAILS: 'uid-e2e-ed@test.dev', FIREBASE_JWKS_URL: F.env.FIREBASE_JWKS_URL } });
 {
   const { p, errs } = await newPage(browser, w2, { path: '?event', ctx: { viewport: { width: 393, height: 852 } } });
-  await p.addInitScript(() => { localStorage.setItem('deckdeal:ev', JSON.stringify({ seen: { 'paques-2026': 1 } })); });
+  await p.addInitScript(id => { localStorage.setItem('deckdeal:ev', JSON.stringify({ seen: { [id]: 1 } })); }, ED.id);
   await p.goto(w2.url + '?event'); await p.waitForTimeout(500);
   await p.evaluate(tok => { window.__idTok = tok; }, F.jwt('uid-e2e-ed')); await signInFake(p);
   await p.evaluate(() => { EV.adm = EV.uid; evPvSet('paques~5', true); });      // Jeudi saint (5e jour)
-  await p.waitForFunction(() => EV.st && EV.st.ev.preview && EV.st.ev.day === '2026-04-02' && EV.st.me, null, { timeout: 15000 });
-  await p.evaluate(() => { evLsSet({ seen: { ...evLs().seen, 'paques-2026': 1 } }); evHomePaint(); document.getElementById('hmEvent').scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(400);
+  await p.waitForFunction(d => EV.st && EV.st.ev.preview && EV.st.ev.day === d && EV.st.me, DAY(5), { timeout: 15000 });
+  await p.evaluate(id => { evLsSet({ seen: { ...evLs().seen, [id]: 1 } }); evHomePaint(); document.getElementById('hmEvent').scrollIntoView({ block: 'center' }); }, ED.id); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => document.documentElement.dataset.evphase), 'away');
   assert.match(await p.textContent('#hmEvent .nest-n-away'), /Jeudi saint.*parties à Rome/); assert.equal(await p.evaluate(() => EV.st.me.spots.length), 5);
   await shot(p, 'jeudi-saint');
   ok('Jeudi saint : les cloches sont parties à Rome (mot sur la carte, data-evphase="away"), 5 œufs');
   await p.evaluate(() => { EV.adm = EV.uid; openSettings(); }); await p.waitForSelector('[data-evpv="next"]');      // « Passer au jour suivant » : jeudi → vendredi
   assert.match(await p.textContent('[data-evpv="next"]'), /Jour 5 → jour 6/); await p.click('[data-evpv="next"]');
-  await p.waitForFunction(() => EV.st && EV.st.ev.day === '2026-04-03' && EV.pv === 'paques~6', null, { timeout: 15000 });
+  await p.waitForFunction(d => EV.st && EV.st.ev.day === d && EV.pv === 'paques~6', DAY(6), { timeout: 15000 });
   await p.evaluate(() => { while (sheets.length) sheets[sheets.length - 1].close(); });
   ok('« Passer au jour suivant » (aperçu) : jeudi → vendredi saint');
   // « Badges débloqués » (aperçu) : les 4 paliers en couleur, l'ultime animé ; rien de gardé
@@ -103,19 +106,19 @@ const w2 = await startWorld({ port: 19888, env: { EVENT: '1', EVENT_SECRET: 'e2e
   await p.$eval('#setEvPvB', i => { i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })); });
   await p.evaluate(() => { while (sheets.length) sheets[sheets.length - 1].close(); evHomePaint(); });
   assert.equal(await p.$$eval('#hmEvent .hm-ev-bdg .evb.got', l => l.length), 4); assert.equal(await p.$$eval('#hmEvent .hm-ev-bdg .evb.ult', l => l.length), 1, 'l\'ultime : couronne animée');
-  assert.equal(await p.evaluate(() => evBadges().find(b => b.ev === 'paques-2026').v()), 6);
+  assert.equal(await p.evaluate(id => evBadges().find(b => b.ev === id).v(), ED.id), 6);
   assert.equal(await p.evaluate(() => prgNow().xp), xp0, 'paliers d\'essai : aucune XP');
-  await p.evaluate(() => prgSheet('ev_paques-2026')); await p.waitForSelector('.prg-sheet.open .prg-b[data-b="ev_paques-2026"] .evb.ult');
+  await p.evaluate(id => prgSheet('ev_' + id), ED.id); await p.waitForSelector(`.prg-sheet.open .prg-b[data-b="ev_${ED.id}"] .evb.ult`);
   await shot(p, 'badges-debloques');
-  assert.equal(await p.evaluate(() => (JSON.parse(localStorage.getItem('deckdeal:prg:got') || '{}') || {})['ev_paques-2026']), undefined, 'rien de gardé dans les badges acquis');
+  assert.equal(await p.evaluate(id => (JSON.parse(localStorage.getItem('deckdeal:prg:got') || '{}') || {})['ev_' + id], ED.id), undefined, 'rien de gardé dans les badges acquis');
   await p.evaluate(() => { while (sheets.length) sheets[sheets.length - 1].close(); openSettings(); }); await p.waitForSelector('#setEvPvB');
   await p.$eval('#setEvPvB', i => { i.checked = false; i.dispatchEvent(new Event('change', { bubbles: true })); });
   await p.evaluate(() => { while (sheets.length) sheets[sheets.length - 1].close(); evHomePaint(); });
   assert.equal(await p.$$eval('#hmEvent .hm-ev-bdg .evb.got', l => l.length), 0, 'coupé : les vrais paliers (aucun)');
   ok('« Badges débloqués » (aperçu) : 4 paliers en couleur, l\'ultime animé (accueil, fiche des badges), rien de gardé');
   await p.evaluate(() => evPvSet('paques~8', true));      // dimanche de Pâques
-  await p.waitForFunction(() => EV.st && EV.st.ev.day === '2026-04-05' && EV.st.me && EV.st.me.spots.length === 10, null, { timeout: 15000 });
-  await p.evaluate(() => { evLsSet({ seen: { ...evLs().seen, 'paques-2026': 1 } }); while (sheets.length) sheets[sheets.length - 1].close(); evHomePaint(); });
+  await p.waitForFunction(d => EV.st && EV.st.ev.day === d && EV.st.me && EV.st.me.spots.length === 10, DAY(8), { timeout: 15000 });
+  await p.evaluate(id => { evLsSet({ seen: { ...evLs().seen, [id]: 1 } }); while (sheets.length) sheets[sheets.length - 1].close(); evHomePaint(); }, ED.id);
   await p.waitForSelector('.nest-bells.on', { timeout: 15000 });
   assert.match(await p.textContent('.nest-bells'), /Les cloches sont revenues de Rome.*Jeudi saint.*5 œufs de plus/s);
   await p.waitForTimeout(2600); await shot(p, 'cloches');

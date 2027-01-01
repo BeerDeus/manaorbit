@@ -7,6 +7,7 @@
 import './setup-env.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { chromium, startWorld, newPage, signInFake, ok } from './e2e-world.mjs';
 import { startFakes } from './amis-fakes.mjs';
 import { OPEN } from './event-open.mjs';
@@ -155,23 +156,24 @@ async function findAndTap(p, s, forced) {
   ok('« Décorations de fête » : décor, ambiance et logo coupés puis remis, la fête reste');
 
   /* ── 6 bis) Aperçu d'une fête (compte de l'éditeur) : Noël à la place d'Halloween, progression d'essai jamais gardée, puis retour ── */
+  const PV = pack => createRequire(import.meta.url)('../src/evpacks.js').evActive(Date.now(), { force: pack }).id;      // aperçu : l'édition de l'année en cours
   const ls0 = await p.evaluate(() => localStorage.getItem('deckdeal:ev'));
   assert.equal(await p.$('#setEvPv'), null, 'choix caché : pas l\'adresse de l\'éditeur côté appli');
   await p.evaluate(() => { EV.adm = EV.uid; mePaint(); }); await p.waitForSelector('#setEvPv');      // empreinte de l'éditeur (EV_ADM) simulée ; le serveur, lui, vérifie ADMIN_EMAILS
   assert.ok((await p.$$eval('#setEvPv option', o => o.map(x => x.value))).includes('paques'), 'packs en préparation compris');
   await p.selectOption('#setEvPv', 'noel');
-  await p.waitForFunction(() => EV.st && EV.st.ev.id === 'noel-2026' && EV.st.ev.preview && EV.st.me, null, { timeout: 15000 });
+  await p.waitForFunction(id => EV.st && EV.st.ev.id === id && EV.st.ev.preview && EV.st.me, PV('noel'), { timeout: 15000 });
   assert.equal(await p.evaluate(() => [document.documentElement.dataset.event, localStorage.getItem('deckdeal:ev:pv'), EV.st.me.n, EV.st.me.spots.length].join()), 'noel,noel,0,3');      // 2 cadeaux + 1 de secours
-  const pvs = await p.evaluate(() => { evLsSet({ seen: { ...evLs().seen, 'noel-2026': 1 } }); clearTimeout(EV.introT); document.querySelectorAll('.ev-intro').forEach(e => e.remove()); return EV.st.me.spots[0].s; }); await closeAll(p);      // message d'arrivée (revu en aperçu) : vu
+  const pvs = await p.evaluate(id => { evLsSet({ seen: { ...evLs().seen, [id]: 1 } }); clearTimeout(EV.introT); document.querySelectorAll('.ev-intro').forEach(e => e.remove()); return EV.st.me.spots[0].s; }, PV('noel')); await closeAll(p);      // message d'arrivée (revu en aperçu) : vu
   await p.evaluate(s => { EV_HIDE[s] = () => document.querySelector('#viewHome .hm-hero'); window.scrollTo(0, 0); evScan(); }, pvs);
   await p.waitForFunction(s => EV.pks.has(s), pvs, { timeout: 8000 });      // posé (la place exacte est vérifiée plus haut, avec les citrouilles : ici, la progression d'essai)
   await p.evaluate(s => evTap(s), pvs); await p.waitForFunction(() => EV.st.me.n === 1 && !EV.fly, null, { timeout: 8000 }); await p.waitForTimeout(3200);
   assert.equal(await p.evaluate(() => localStorage.getItem('deckdeal:ev')), ls0, 'rien de réécrit sur l\'appareil');
-  assert.equal(await p.evaluate(() => !!(window.__evDoc && window.__evDoc.e['noel-2026'])), false, 'rien dans le compte');
-  assert.equal(await p.evaluate(() => evBadges().find(b => b.ev === 'noel-2026').pv), true, 'badge d\'essai : jamais gardé ni annoncé');
+  assert.equal(await p.evaluate(id => !!(window.__evDoc && window.__evDoc.e[id]), PV('noel')), false, 'rien dans le compte');
+  assert.equal(await p.evaluate(id => evBadges().find(b => b.ev === id).pv, PV('noel')), true, 'badge d\'essai : jamais gardé ni annoncé');
   await p.evaluate(() => { document.querySelectorAll('.ev-msg, .adv-open, .adv-x').forEach(e => e.remove()); while (sheets.length) sheets[sheets.length - 1].close(); openSettings(); }); await p.waitForSelector('#setEvPv');
   await p.selectOption('#setEvPv', 'paques');      // pack en préparation (ready: false) : décor, ambiance, logo, cachettes
-  await p.waitForFunction(() => EV.st && EV.st.ev.id === 'paques-2026' && EV.st.ev.preview && EV.st.me && EV.st.me.spots.length === 5, null, { timeout: 15000 });
+  await p.waitForFunction(id => EV.st && EV.st.ev.id === id && EV.st.ev.preview && EV.st.me && EV.st.me.spots.length === 5, PV('paques'), { timeout: 15000 });
   assert.equal(await p.evaluate(() => [document.documentElement.dataset.event, !!document.querySelector('body > .ev-amb[data-p="paques"]'), document.getElementById('i-logo').innerHTML.includes('evl-halloween')].join()), 'paques,true,false');
   if (SHOTS) { await p.evaluate(() => { while (sheets.length) sheets[sheets.length - 1].close(); }); await p.waitForTimeout(1200); await shot(p, 'apercu-paques-393-clair'); await p.evaluate(() => openSettings()); await p.waitForSelector('#setEvPv'); }
   await p.selectOption('#setEvPv', '');

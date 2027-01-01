@@ -1092,6 +1092,10 @@ const asked = (api, path) => (async () => { for (let i = 0; i < 100 && !api.some
   assert.deepEqual(await p.$eval('.qc[data-id="discord"] [data-act="test"]', a => [a.getAttribute('href'), a.target, a.rel]), ['/q/discord?test=1', '_blank', 'noopener noreferrer'], 'Tester : le lien, pas compté');
   assert.equal(await p.$eval('.qc[data-id="discord"] [data-act="save"]', b => b.disabled), true, 'Enregistrer grisé tant que rien ne change');
   assert.equal(await p.$$eval('#qrcodes button, #qrcodes a', e => e.filter(x => /suppr|retir|effac/i.test(x.textContent)).length), 0, 'aucun bouton de suppression');
+  // « Exporter » : le clic télécharge vraiment (une fonction écrite dans l'attribut onclick était bloquée par la CSP : boutons sans effet)
+  for (const [label, ext] of [['Exporter (sauvegarde JSON)', 'json'], ['Exporter (CSV)', 'csv']]) {
+    const [d] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }), p.click(`#qrcodes button:has-text("${label}")`)]); assert.match(d.suggestedFilename(), new RegExp(`^qrcodes-mana-orbit.*\\.${ext}$`), label);
+  }
   assert.equal(await p.$eval('.qcnew', d => d.open), false, 'création : bloc fermé d\'office');
   ok('QR codes (#qr) : cartes Flyers et Discord (aperçu, nom, lien imprimé, scans du jour, 7 et 30 jours, plateformes, barres), destination modifiable, Tester ↗ (?test=1), SVG, PNG ; aucun bouton de suppression');
   if (shots) { await p.evaluate(() => scrollTo(0, 0)); await p.screenshot({ path: join(shots, 'qr-390-clair.png'), fullPage: true }); }
