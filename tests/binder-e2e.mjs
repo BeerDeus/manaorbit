@@ -338,7 +338,8 @@ shares.set('ShareBinderFoil1', { kind: 'trade', d: JSON.stringify({ at: Date.now
   assert.equal(await txt(V.p, '.bnd-cnt'), '3 cartes · 7 exemplaires', 'le compte ne change pas');
   await V.p.waitForFunction(() => document.querySelectorAll('.pubv .bnd-sheet[data-pos="0"] img.ok').length === 3, null, { timeout: 8000 }).catch(() => {});      // Ponder : inconnue du faux Scryfall (lettre seule)
   { const W0 = [['ponder', '', false, '×2', ''], ['sol ring', '', false, '×2', 'a/b/sol-ring.jpg'], ['sol ring', '', true, '', 'a/b/sol-ring.jpg'], ['wrath of god', '', true, '×2', 'a/b/wrath-of-god.jpg']];
-    assert.deepEqual(await sleevesAre(V.p, '.pubv', W0), W0, 'partage d\'avant (sans e) : ni édition, image de la carte, comme avant'); }
+    const S0 = (await sleevesAre(V.p, '.pubv', W0).catch(() => null)) || [], norm = l => l.map(x => x.map(v => (typeof v === 'string' ? v.replace(/^(fr|a\/b)\//, '') : v)));      // l'image anglaise, puis la française dès qu'elle est lue : l'une ou l'autre
+    assert.deepEqual(norm(S0), norm(W0), 'partage d\'avant (sans e) : ni édition, image de la carte, comme avant'); }
   await shot(V.p, 'pub-split', '.pubv .bnd');
   await V.p.click('#pubSub [data-v="want"]'); await V.p.waitForFunction(() => document.querySelectorAll('.pubv .bnd-sheet[data-pos="0"] .bnd-card').length === 1);
   assert.ok(!(await V.p.$('.pubv .bnd-card.foil')), 'recherchées : jamais foil');
